@@ -1,0 +1,217 @@
+A Sent Dish Can Only Be Voided by a Manager,إلغاء طبق أُرسل للمطبخ للمدير فقط
+A chosen dish is not on this order,طبق مختار ليس في هذا الطلب
+A delivery cannot go from {0} to {1},لا يمكن نقل التوصيل من {0} إلى {1}
+A delivery order needs a phone,طلب التوصيل يحتاج رقم هاتف
+A delivery order needs a phone and an address,طلب التوصيل يحتاج هاتفاً وعنواناً
+A discount or a delivery fee cannot be negative,الخصم أو رسوم التوصيل لا يمكن أن تكون سالبة
+"A dish already sent to the kitchen is voided, not removed",الطبق المُرسل للمطبخ يُلغى ولا يُحذف
+A dish cannot go from {0} to {1},لا يمكن نقل الطبق من {0} إلى {1}
+A dish is chosen twice,طبق مختار مرتين
+A dish quantity or price cannot be negative,كمية الطبق أو سعره لا يمكن أن يكون سالباً
+A payment must be more than zero,الدفعة يجب أن تكون أكبر من صفر
+A voided dish cannot be moved,لا يمكن نقل طبق ملغي
+Accounting and Stock,الحسابات والمخزون
+Add,إضافة
+Add-ons and Changes,الإضافات والتعديلات
+Add: issued from stock. Remove: taken off the recipe. Leave empty for a note.,الإضافة: تُصرف من المخزن. بدون: تُحذف من الوصفة. اتركه فارغاً للملاحظة.
+Address,العنوان
+Aggregator,تطبيق توصيل
+Aggregator Commission,عمولة تطبيقات التوصيل
+Amount,المبلغ
+Application Order Number,رقم الطلب في التطبيق
+At least one dish must stay on the first bill,يجب أن يبقى طبق واحد على الأقل في الفاتورة الأولى
+Average Minutes,متوسط الدقائق
+Average Ticket,متوسط الفاتورة
+Branch,الفرع
+Branch Name,اسم الفرع
+Branch {0} is not enabled,الفرع {0} غير مفعّل
+Brand,العلامة التجارية
+Cancelled,ملغي
+Cancelled by {0}: {1},أُلغي بواسطة {0}: {1}
+Cashier Screen,شاشة الكاشير
+Category,القسم
+Category Name,اسم القسم
+Change,الباقي
+Changes,التعديلات
+Changes Data,بيانات التعديلات
+Channel,القناة
+Charged for an Add. Empty = free.,تُحسب عند الإضافة. فارغ = مجاناً.
+Choose a table,اختر طاولة
+Choose at least one dish to move,اختر طبقاً واحداً على الأقل لنقله
+Choose the delivery application,اختر تطبيق التوصيل
+Closed By,أُغلق بواسطة
+Closed On,وقت الإغلاق
+Closing,الإغلاق
+Commission,العمولة
+Commission %,العمولة %
+Company,الشركة
+Cost Center,مركز التكلفة
+Customer,العميل
+Date,التاريخ
+Delivered,تم التسليم
+Delivery,التوصيل
+Delivery Application,تطبيق التوصيل
+Delivery Fee,رسوم التوصيل
+Delivery Fee Invoice Item,صنف رسوم التوصيل في الفاتورة
+Delivery Partner,تطبيق توصيل
+Delivery Status,حالة التوصيل
+Delivery fee,رسوم التوصيل
+Dine-in,صالة
+Discount,الخصم
+Discounts,الخصومات
+Dish,الطبق
+Dish Cost,تكلفة الطبق
+Dish Cost Unknown,تكلفة الطبق غير معروفة
+Dish Margin,هامش ربح الأطباق
+Dish Name,اسم الطبق
+Dishes,الأطباق
+Dishes of this category go to this station unless a dish says otherwise.,أطباق هذا القسم تذهب لهذه المحطة إلا إذا حدّد الطبق غير ذلك.
+Draft,جديد
+Driver,السائق
+Empty = the branch's walk-in customer.,فارغ = العميل العابر للفرع.
+Empty = the category's station.,فارغ = محطة القسم.
+Empty or 0 = never marked late.,فارغ أو 0 = لا يُعتبر متأخراً أبداً.
+Enabled,مفعّل
+Extra Price,سعر إضافي
+Failed,فشل
+"For example Hall, Terrace, Family.",مثلاً: الصالة، التراس، العائلات.
+From Date,من تاريخ
+From Date cannot be after To Date,تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية
+Guests,عدد الأفراد
+How much of the output item this recipe makes.,كمية الصنف الناتج التي تُنتجها هذه الوصفة.
+Image,صورة
+Ingredient,المكوّن
+Ingredients,المكونات
+Ingredients Issued,صُرفت المكونات
+Ingredients are issued from this warehouse when an order is closed.,تُصرف المكونات من هذا المخزن عند إغلاق الطلب.
+Ingredients of ONE portion. A ready-made sauce or dough can be a Prep Recipe item.,مكونات حصة واحدة. الصلصة أو العجينة الجاهزة يمكن أن تكون صنف وصفة تحضير.
+Invoice Item,صنف الفاتورة
+Kind,النوع
+Kitchen Screen,شاشة المطبخ
+Kitchen Station,محطة المطبخ
+Kitchen Status,حالة المطبخ
+Kitchen Times,أزمنة المطبخ
+Label,الاسم
+Longest Minutes,أطول وقت (دقيقة)
+Margin,الهامش
+Margin %,هامش الربح %
+Mark a Kitchen Ticket Late After (minutes),اعتبر طلب المطبخ متأخراً بعد (دقيقة)
+Menu Category,قسم القائمة
+Menu Item,طبق القائمة
+Menu Modifier,إضافة أو تعديل على طبق
+Menu Price,سعر القائمة
+Mode of Payment,طريقة الدفع
+Modifiers,الإضافات والتعديلات
+Needed to invoice a delivery fee.,مطلوب لفوترة رسوم التوصيل.
+Net After Commission,الصافي بعد العمولة
+New,في الانتظار
+No recipe,بدون وصفة
+No recipe: nothing to issue,لا توجد وصفة: لا شيء لصرفه
+Note,ملاحظة
+On The Way,في الطريق
+Only a dine-in order can be split,يمكن تقسيم طلبات الصالة فقط
+Only a manager can cancel an order that reached the kitchen,إلغاء طلب وصل للمطبخ للمدير فقط
+Only a manager can void a dish that was sent to the kitchen,إلغاء طبق أُرسل للمطبخ للمدير فقط
+Only an open delivery order has a driver,السائق يُعيَّن لطلب توصيل مفتوح فقط
+Only cash can be handed over above the total,الزيادة عن الإجمالي مسموحة للنقدي فقط
+Open,مفتوح
+Open Delivery Orders,طلبات توصيل مفتوحة
+Open Restaurant Orders,طلبات مفتوحة
+Opened By,فُتح بواسطة
+Optional. A dish found in this price list is sold at that price; otherwise its menu price.,اختياري. الطبق الموجود في قائمة الأسعار هذه يُباع بسعرها، وغير ذلك بسعر القائمة.
+"Optional. Taxes come from your own company set-up, nothing is assumed.",اختياري. الضرائب من إعدادات شركتك، ولا يُفترض شيء.
+Optional. Use it when one company runs several restaurant brands.,اختياري. استخدمه لما شركة واحدة تدير أكثر من علامة مطاعم.
+Order {0} is cancelled,الطلب {0} ملغي
+Order {0} is {1},الطلب {0} حالته {1}
+Orders,الطلبات
+Output Item,الصنف الناتج
+Paid,مدفوع
+Paid Orders Without Stock Issue,طلبات مدفوعة لم تُصرف مكوناتها
+Partner Name,اسم التطبيق
+Payment,الدفع
+Payments,الدفعات
+Pending,قيد الانتظار
+Phone,الهاتف
+Prep Recipe,وصفة تحضير
+Prep recipes are nested too deeply,وصفات التحضير متداخلة بعمق زائد
+Preparing,قيد التحضير
+Price List,قائمة الأسعار
+Quantity,الكمية
+Quantity Sold,الكمية المباعة
+Rate,السعر
+Ready,جاهز
+Ready On,وقت الجاهزية
+Received,المستلم
+Recipe,الوصفة
+Recipe Line,مكوّن الوصفة
+Reference,المرجع
+Remove,بدون
+Restaurant,المطعم
+Restaurant Branch,فرع المطعم
+Restaurant Order,طلب مطعم
+Restaurant Order Line,طبق في الطلب
+Restaurant Order Payment,دفعة الطلب
+Restaurant Orders by Channel,الطلبات حسب القناة
+Restaurant Orders per Day,الطلبات في اليوم
+Restaurant Sales per Week,المبيعات في الأسبوع
+Restaurant Settings,إعدادات المطعم
+Restaurant Table,طاولة
+Round,الدفعة
+Row {0}: an Add with an ingredient needs a quantity,الصف {0}: الإضافة بمكوّن تحتاج كمية
+Sales,المبيعات
+Sales Invoice,فاتورة المبيعات
+Sales Taxes and Charges Template,قالب الضرائب والرسوم
+Sales by Branch,المبيعات حسب الفرع
+Screen Title,عنوان الشاشة
+Seats,المقاعد
+Section,المنطقة
+Send the new dishes to the kitchen before paying,أرسل الأطباق الجديدة للمطبخ قبل الدفع
+Sent On,وقت الإرسال
+Served,تم التقديم
+Set the Delivery Fee Invoice Item in Restaurant Settings first,حدّد صنف رسوم التوصيل في إعدادات المطعم أولاً
+Shown at the top of the cashier and kitchen screens. Empty = LedgerX Restaurants.,يظهر أعلى شاشتي الكاشير والمطبخ. فارغ = مطاعم LedgerX.
+Sort Order,الترتيب
+Split From,مقسوم من
+Station Name,اسم المحطة
+Status,الحالة
+Stock Entry,حركة مخزون
+Stock Note,ملاحظة المخزون
+Subtotal,المجموع
+Table,الطاولة
+Table Name,اسم الطاولة
+Table {0} already has the open order {1},الطاولة {0} عليها الطلب المفتوح {1}
+Table {0} does not belong to this branch,الطاولة {0} ليست من هذا الفرع
+Takeaway,استلام
+That dish is not on this order,هذا الطبق ليس في الطلب
+The ERPNext item used on the invoice for this dish.,صنف ERPNext المستخدم في الفاتورة لهذا الطبق.
+The commission must be between 0 and 100 percent,العمولة يجب أن تكون بين 0 و100 بالمئة
+The customer used on invoices when the order has no customer.,العميل المستخدم في الفاتورة لما يكون الطلب بدون عميل.
+The payments do not cover the total,الدفعات لا تغطي الإجمالي
+The quantity must be more than zero,الكمية يجب أن تكون أكبر من صفر
+The quantity to move must be more than zero and not more than the dish quantity,كمية النقل يجب أن تكون أكبر من صفر وأقل من أو تساوي كمية الطبق
+"The ready-made item (a sauce, a dough) that dishes use as an ingredient.",الصنف الجاهز (صلصة أو عجينة) الذي تستخدمه الأطباق كمكوّن.
+The yield of the recipe of {0} must be more than zero,كمية ناتج وصفة {0} يجب أن تكون أكبر من صفر
+There is nothing new to send,لا يوجد جديد لإرساله
+There is nothing to invoice,لا يوجد ما يُفوتر
+This is not a delivery order,هذا ليس طلب توصيل
+To Date,إلى تاريخ
+Top Dishes,الأطباق الأكثر مبيعاً
+Total,الإجمالي
+Totals,الإجماليات
+"Type the percentage in your agreement. Reported, never posted.",اكتب النسبة المتفق عليها. تظهر في التقارير فقط ولا تُرحَّل.
+Type your own price.,اكتب سعرك أنت.
+Unit,الوحدة
+Unknown driver,سائق غير معروف
+Void,ملغي
+Void Reason,سبب الإلغاء
+Walk-in Customer,العميل العابر
+Warehouse,المخزن
+Worked out from the recipe and the ingredients' valuation rate.,تُحسب من الوصفة وتقييم المكونات.
+Write the reason for cancelling,اكتب سبب الإلغاء
+Write the reason for voiding a dish that was sent,اكتب سبب إلغاء الطبق المُرسل
+Yield Quantity,كمية الناتج
+You do not have permission for this,ليس لديك صلاحية لهذا الإجراء
+You do not have permission for this branch,ليس لديك صلاحية على هذا الفرع
+{0} is not a change of this dish,{0} ليست من تعديلات هذا الطبق
+{0} is not on the menu,{0} ليس في القائمة
+{0} voided by {1}: {2},ألغى {1} الطبق {0}: {2}

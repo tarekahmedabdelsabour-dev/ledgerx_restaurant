@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 06:43:38.977805",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "output_item",
+  "yield_qty",
+  "lines"
+ ],
+ "fields": [
+  {
+   "fieldname": "output_item",
+   "fieldtype": "Link",
+   "label": "Output Item",
+   "options": "Item",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "The ready-made item (a sauce, a dough) that dishes use as an ingredient."
+  },
+  {
+   "fieldname": "yield_qty",
+   "fieldtype": "Float",
+   "label": "Yield Quantity",
+   "reqd": 1,
+   "default": "1",
+   "in_list_view": 1,
+   "description": "How much of the output item this recipe makes."
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Ingredients",
+   "options": "Recipe Line",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 06:43:38.977805",
+ "modified_by": "Administrator",
+ "module": "Restaurant",
+ "name": "Prep Recipe",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Cashier"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Waiter"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Kitchen"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:output_item",
+ "title_field": "output_item",
+ "search_fields": "output_item",
+ "icon": "fa fa-flask",
+ "track_changes": 1,
+ "allow_import": 1,
+ "show_title_field_in_link": 1
+}

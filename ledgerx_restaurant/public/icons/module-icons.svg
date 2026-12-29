@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="ledgerx-restaurant-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
+	<style>.lx-l{fill:var(--duotone-light,#ddcfdb);stroke:none}.lx-d{fill:none;stroke:var(--duotone-dark,#654b63);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}</style>
+	<symbol id="icon-utensils-soft" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="5" class="lx-l"/><path d="M8 5v5a2 2 0 002 2v7M6 5v3M10 5v3M8 5v7M16 19V5c-2 1-3.500 3.500-3.500 6.500H16" class="lx-d"/></symbol>
+</svg>

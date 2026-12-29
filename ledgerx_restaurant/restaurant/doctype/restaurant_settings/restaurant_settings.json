@@ -1,0 +1,79 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 06:43:38.977805",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "delivery_item",
+  "void_needs_manager",
+  "kitchen_alert_minutes",
+  "brand_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "delivery_item",
+   "fieldtype": "Link",
+   "label": "Delivery Fee Invoice Item",
+   "options": "Item",
+   "description": "Needed to invoice a delivery fee."
+  },
+  {
+   "fieldname": "void_needs_manager",
+   "fieldtype": "Check",
+   "label": "A Sent Dish Can Only Be Voided by a Manager",
+   "default": "1"
+  },
+  {
+   "fieldname": "kitchen_alert_minutes",
+   "fieldtype": "Int",
+   "label": "Mark a Kitchen Ticket Late After (minutes)",
+   "description": "Empty or 0 = never marked late."
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Screen Title",
+   "description": "Shown at the top of the cashier and kitchen screens. Empty = LedgerX Restaurants."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 06:43:38.977805",
+ "modified_by": "Administrator",
+ "module": "Restaurant",
+ "name": "Restaurant Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "Restaurant Admin",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Restaurant Manager"
+  },
+  {
+   "read": 1,
+   "role": "Restaurant Cashier"
+  },
+  {
+   "read": 1,
+   "role": "Restaurant Waiter"
+  },
+  {
+   "read": 1,
+   "role": "Restaurant Kitchen"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "icon": "fa fa-cog",
+ "issingle": 1,
+ "track_changes": 1
+}

@@ -1,0 +1,151 @@
+{
+ "charts": [
+  {
+   "chart_name": "Restaurant Orders by Channel",
+   "label": "Restaurant Orders by Channel"
+  },
+  {
+   "chart_name": "Restaurant Orders per Day",
+   "label": "Restaurant Orders per Day"
+  },
+  {
+   "chart_name": "Restaurant Sales per Week",
+   "label": "Restaurant Sales per Week"
+  }
+ ],
+ "content": "[{\"id\": \"rs_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Restaurant</b></span>\", \"col\": 12}}, {\"id\": \"rs_nc_0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Restaurant Orders\", \"col\": 3}}, {\"id\": \"rs_nc_1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Delivery Orders\", \"col\": 3}}, {\"id\": \"rs_nc_2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Paid Orders Without Stock Issue\", \"col\": 3}}, {\"id\": \"rs_ch_0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Restaurant Orders by Channel\", \"col\": 6}}, {\"id\": \"rs_ch_1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Restaurant Orders per Day\", \"col\": 6}}, {\"id\": \"rs_ch_2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Restaurant Sales per Week\", \"col\": 12}}, {\"id\": \"rs_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Cashier Screen\", \"col\": 3}}, {\"id\": \"rs_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kitchen Screen\", \"col\": 3}}, {\"id\": \"rs_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Restaurant Order\", \"col\": 3}}, {\"id\": \"rs_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales by Branch\", \"col\": 3}}, {\"id\": \"rs_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Top Dishes\", \"col\": 3}}, {\"id\": \"rs_sc_5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dish Margin\", \"col\": 3}}, {\"id\": \"rs_sc_6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kitchen Times\", \"col\": 3}}, {\"id\": \"rs_sc_7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Aggregator Commission\", \"col\": 3}}, {\"id\": \"rs_sc_8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Menu Item\", \"col\": 3}}, {\"id\": \"rs_sc_9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Menu Category\", \"col\": 3}}, {\"id\": \"rs_sc_10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Prep Recipe\", \"col\": 3}}, {\"id\": \"rs_sc_11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Restaurant Table\", \"col\": 3}}, {\"id\": \"rs_sc_12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kitchen Station\", \"col\": 3}}, {\"id\": \"rs_sc_13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Restaurant Branch\", \"col\": 3}}, {\"id\": \"rs_sc_14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Delivery Partner\", \"col\": 3}}, {\"id\": \"rs_sc_15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Restaurant Settings\", \"col\": 3}}]",
+ "creation": "2026-12-12 07:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 1,
+ "icon": "utensils",
+ "idx": 1,
+ "is_hidden": 0,
+ "label": "Restaurant",
+ "title": "Restaurant",
+ "type": "Workspace",
+ "standard": 1,
+ "links": [],
+ "modified": "2026-12-12 07:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Restaurant",
+ "name": "Restaurant",
+ "number_cards": [
+  {
+   "number_card_name": "Open Restaurant Orders",
+   "label": "Open Restaurant Orders"
+  },
+  {
+   "number_card_name": "Open Delivery Orders",
+   "label": "Open Delivery Orders"
+  },
+  {
+   "number_card_name": "Paid Orders Without Stock Issue",
+   "label": "Paid Orders Without Stock Issue"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 33.0,
+ "shortcuts": [
+  {
+   "label": "Restaurant Order",
+   "link_to": "Restaurant Order",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Sales by Branch",
+   "link_to": "Sales by Branch",
+   "type": "Report",
+   "report_ref_doctype": "Restaurant Order"
+  },
+  {
+   "label": "Top Dishes",
+   "link_to": "Top Dishes",
+   "type": "Report",
+   "report_ref_doctype": "Restaurant Order"
+  },
+  {
+   "label": "Dish Margin",
+   "link_to": "Dish Margin",
+   "type": "Report",
+   "report_ref_doctype": "Menu Item"
+  },
+  {
+   "label": "Kitchen Times",
+   "link_to": "Kitchen Times",
+   "type": "Report",
+   "report_ref_doctype": "Restaurant Order"
+  },
+  {
+   "label": "Aggregator Commission",
+   "link_to": "Aggregator Commission",
+   "type": "Report",
+   "report_ref_doctype": "Restaurant Order"
+  },
+  {
+   "label": "Menu Item",
+   "link_to": "Menu Item",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Menu Category",
+   "link_to": "Menu Category",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Prep Recipe",
+   "link_to": "Prep Recipe",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Restaurant Table",
+   "link_to": "Restaurant Table",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Kitchen Station",
+   "link_to": "Kitchen Station",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Restaurant Branch",
+   "link_to": "Restaurant Branch",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Delivery Partner",
+   "link_to": "Delivery Partner",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Restaurant Settings",
+   "link_to": "Restaurant Settings",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Cashier Screen",
+   "type": "URL",
+   "url": "/restaurant-pos"
+  },
+  {
+   "label": "Kitchen Screen",
+   "type": "URL",
+   "url": "/kitchen-display"
+  }
+ ]
+}

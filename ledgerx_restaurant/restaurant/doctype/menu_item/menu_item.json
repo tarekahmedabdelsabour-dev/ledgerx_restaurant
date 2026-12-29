@@ -1,0 +1,172 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 06:43:38.977805",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_name",
+  "category",
+  "item",
+  "rate",
+  "enabled",
+  "station",
+  "image",
+  "modifiers_section",
+  "modifiers",
+  "recipe_section",
+  "recipe",
+  "dish_cost"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Dish Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Link",
+   "label": "Category",
+   "options": "Menu Category",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Invoice Item",
+   "options": "Item",
+   "reqd": 1,
+   "description": "The ERPNext item used on the invoice for this dish."
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Menu Price",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Type your own price."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "station",
+   "fieldtype": "Link",
+   "label": "Kitchen Station",
+   "options": "Kitchen Station",
+   "description": "Empty = the category's station."
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "modifiers_section",
+   "fieldtype": "Section Break",
+   "label": "Add-ons and Changes"
+  },
+  {
+   "fieldname": "modifiers",
+   "fieldtype": "Table",
+   "label": "Modifiers",
+   "options": "Menu Modifier"
+  },
+  {
+   "fieldname": "recipe_section",
+   "fieldtype": "Section Break",
+   "label": "Recipe"
+  },
+  {
+   "fieldname": "recipe",
+   "fieldtype": "Table",
+   "label": "Recipe",
+   "options": "Recipe Line",
+   "description": "Ingredients of ONE portion. A ready-made sauce or dough can be a Prep Recipe item."
+  },
+  {
+   "fieldname": "dish_cost",
+   "fieldtype": "Currency",
+   "label": "Dish Cost",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Worked out from the recipe and the ingredients' valuation rate."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 06:43:38.977805",
+ "modified_by": "Administrator",
+ "module": "Restaurant",
+ "name": "Menu Item",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Cashier"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Waiter"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Restaurant Kitchen"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:item_name",
+ "title_field": "item_name",
+ "search_fields": "item_name,category",
+ "icon": "fa fa-cutlery",
+ "track_changes": 1,
+ "allow_import": 1,
+ "show_title_field_in_link": 1
+}

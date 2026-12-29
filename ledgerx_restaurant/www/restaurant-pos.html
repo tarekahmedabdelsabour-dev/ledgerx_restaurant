@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>شاشة الكاشير — مطاعم LedgerX</title>
+	<link rel="icon" href="/assets/ledgerx/images/ledgerx-favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/assets/ledgerx_restaurant/pos/pos.css">
+</head>
+<body>
+	<header class="rx-top">
+		<h1 id="brand">مطاعم LedgerX</h1>
+		<select id="branch" aria-label="الفرع"></select>
+		<span class="rx-grow"></span>
+		<span id="who" class="rx-who"></span>
+		<button type="button" id="refresh" class="rx-btn rx-btn-quiet">تحديث</button>
+		<button type="button" id="logout" class="rx-btn rx-btn-quiet">تسجيل الخروج</button>
+	</header>
+	<div id="flash" class="rx-flash" role="status" aria-live="polite" hidden></div>
+	<main class="rx-pos">
+		<section class="rx-col" aria-label="الطاولات والطلبات">
+			<div class="rx-tabs">
+				<button type="button" data-left="tables" class="on">الطاولات</button>
+				<button type="button" data-left="orders">استلام وتوصيل</button>
+			</div>
+			<div id="left"></div>
+		</section>
+		<section class="rx-col" aria-label="القائمة">
+			<div id="cats" class="rx-cats"></div>
+			<div id="dishes" class="rx-dishes"></div>
+		</section>
+		<section id="ticket" class="rx-col rx-ticket" aria-label="الطلب"></section>
+	</main>
+	<div id="dialog"></div>
+	<script>window.frappe = window.frappe || {};</script>
+	<!-- csrf_token -->
+	<script>window.RX_I18N = {{ portal_i18n | tojson }};</script>
+	<script src="/assets/ledgerx_restaurant/pos/core.js"></script>
+	<script src="/assets/ledgerx_restaurant/pos/pos.js"></script>
+</body>
+</html>
