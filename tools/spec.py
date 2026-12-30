@@ -192,6 +192,7 @@ DOCTYPES.append(dict(
 		F("delivery_fee", "Currency", "Delivery Fee"),
 		C(),
 		F("total", "Currency", "Total", read_only=1, in_list_view=1),
+		F("invoice_total", "Currency", "Invoice Total", read_only=1, no_copy=1),
 		F("tendered", "Currency", "Received", read_only=1),
 		F("change_amount", "Currency", "Change", read_only=1),
 		S("Payment", name="payment_section"),

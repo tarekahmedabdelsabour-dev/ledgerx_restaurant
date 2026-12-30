@@ -24,7 +24,10 @@ def _need_branch(branch):
 
 
 def _list(v):
-	return json.loads(v) if isinstance(v, str) else (v or [])
+	try:
+		return json.loads(v) if isinstance(v, str) else (v or [])
+	except ValueError:                            # a broken body is a clean message, not a server error
+		frappe.throw(_("Invalid data"))
 
 
 # --------------------------------------------------------------------------- reading
@@ -70,21 +73,28 @@ def pos_tables(branch):
 	_need(FLOOR)
 	_need_branch(branch)
 	tables = frappe.get_all("Restaurant Table", filters={"branch": branch, "enabled": 1}, fields=["name", "table_name", "section", "seats"], order_by="section, table_name")
-	open_orders = {o.table: o for o in frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Open", "channel": "Dine-in"},
-	                                                  fields=["name", "table", "total", "guests"])}
+	by_table = {}
+	for o in frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Open", "channel": "Dine-in"},
+	                        fields=["name", "table", "total", "split_from"], order_by="creation"):
+		by_table.setdefault(o.table, []).append({"name": o.name, "total": flt(o.total), "split_from": o.split_from})
 	for t in tables:
-		o = open_orders.get(t["name"])
-		t["order"], t["total"] = (o.name, flt(o.total)) if o else (None, 0)
+		orders = by_table.get(t["name"], [])
+		t["orders"] = orders                       # a split bill leaves several open orders on one table
+		t["order"] = orders[0]["name"] if orders else None
+		t["total"] = sum(o["total"] for o in orders)
 	return tables
 
 
 @frappe.whitelist()
 def pos_open_orders(branch):
-	"""Open takeaway, delivery and delivery-application orders of the branch."""
+	"""Open takeaway, delivery and delivery-application orders of the branch, plus paid deliveries not delivered yet."""
 	_need(FLOOR)
 	_need_branch(branch)
-	return frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Open", "channel": ["!=", "Dine-in"]},
-	                      fields=["name", "channel", "customer", "phone", "total", "partner", "external_ref", "delivery_status", "driver"], order_by="creation")
+	fields = ["name", "channel", "status", "customer", "phone", "total", "partner", "external_ref", "delivery_status", "driver"]
+	open_ = frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Open", "channel": ["!=", "Dine-in"]}, fields=fields, order_by="creation")
+	on_road = frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Paid", "channel": "Delivery", "delivery_status": ["in", ["Pending", "On The Way"]]},
+	                         fields=fields, order_by="creation")
+	return open_ + on_road
 
 
 @frappe.whitelist()
@@ -96,15 +106,18 @@ def pos_order(order):
 	out["lines"] = [{k: r.get(k) for k in ("name", "menu_item", "qty", "rate", "amount", "modifiers_text", "note", "kitchen_status", "station", "round_no", "void_reason")}
 	                for r in doc.lines]
 	return {k: out.get(k) for k in ("name", "branch", "channel", "status", "table", "customer", "guests", "subtotal", "discount", "delivery_fee", "total",
-	                                "tendered", "change_amount", "phone", "address", "driver", "delivery_status", "partner", "external_ref",
+	                                "invoice_total", "tendered", "change_amount", "phone", "address", "driver", "delivery_status", "partner", "external_ref",
 	                                "commission_amount", "sales_invoice", "stock_issued", "stock_note", "lines")}
 
 
 # --------------------------------------------------------------------------- floor writes
 @frappe.whitelist(methods=["POST"])
-def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None, phone=None, address=None, partner=None, external_ref=None):
+def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None, phone=None, address=None, partner=None, external_ref=None, delivery_fee=0):
 	_need(FLOOR)
-	return service.open_order(branch, channel, table, guests, customer, phone, address, partner, external_ref)
+	if flt(delivery_fee):
+		if not has_any(CASHIER):
+			frappe.throw(_("Only a cashier or a manager can set the delivery fee"), frappe.PermissionError)
+	return service.open_order(branch, channel, table, guests, customer, phone, address, partner, external_ref, delivery_fee)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -146,7 +159,14 @@ def set_discount(order, discount):
 @frappe.whitelist(methods=["POST"])
 def close_order(order, payments, customer=None):
 	_need(CASHIER)
-	return service.close_order(order, payments, customer)
+	return service.close_order(order, _list(payments), customer)
+
+
+@frappe.whitelist(methods=["POST"])
+def pay_quote(order):
+	"""The real invoice total (taxes and rounding) for the pay dialog; nothing is saved."""
+	_need(CASHIER)
+	return service.pay_quote(order)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -158,26 +178,22 @@ def cancel_order(order, reason):
 # --------------------------------------------------------------------------- kitchen
 @frappe.whitelist()
 def kitchen_board(branch, station=None):
-	"""Dishes waiting in the kitchen of one branch, oldest first, grouped by order."""
+	"""Dishes waiting in the kitchen of one branch, oldest first, grouped by order. Age is counted on the server clock."""
 	_need(KITCHEN + ("Restaurant Waiter",))
 	_need_branch(branch)
-	flt_lines = {"parenttype": "Restaurant Order", "kitchen_status": ["in", ["New", "Preparing", "Ready"]]}
-	if station:
-		flt_lines["station"] = station
-	rows = frappe.get_all("Restaurant Order Line", filters=flt_lines,
-	                      fields=["name", "parent", "menu_item", "qty", "modifiers_text", "note", "kitchen_status", "station", "round_no", "sent_on"],
-	                      order_by="sent_on asc, idx asc", limit_page_length=500)
-	parents = {r.parent for r in rows}
-	info = {o.name: o for o in frappe.get_all("Restaurant Order", filters={"name": ["in", list(parents)], "branch": branch, "status": ["in", ["Open", "Paid"]]} if parents else {"name": "-"},
-	                                          fields=["name", "table", "channel", "customer"])}
-	late = flt(frappe.db.get_single_value("Restaurant Settings", "kitchen_alert_minutes"))
 	now = now_datetime()
+	rows = frappe.db.sql(
+		"""select l.name, l.parent, l.menu_item, l.qty, l.modifiers_text, l.note, l.kitchen_status, l.station, l.round_no, l.sent_on,
+		          o.`table` as `table`, o.channel, timestampdiff(minute, l.sent_on, %(now)s) as age
+		   from `tabRestaurant Order Line` l join `tabRestaurant Order` o on o.name = l.parent
+		   where l.parenttype = 'Restaurant Order' and o.branch = %(branch)s and o.status in ('Open', 'Paid')
+		     and l.kitchen_status in ('New', 'Preparing', 'Ready') and (%(station)s = '' or l.station = %(station)s)
+		   order by l.sent_on asc, l.idx asc limit 300""",
+		{"now": now, "branch": branch, "station": station or ""}, as_dict=True)
+	late = flt(frappe.db.get_single_value("Restaurant Settings", "kitchen_alert_minutes"))
 	tickets = {}
 	for r in rows:
-		o = info.get(r.parent)
-		if not o:
-			continue
-		t = tickets.setdefault(r.parent, {"order": r.parent, "table": o.table, "channel": o.channel, "lines": [], "since": r.sent_on})
+		t = tickets.setdefault(r.parent, {"order": r.parent, "table": r.table, "channel": r.channel, "lines": [], "since": r.sent_on, "age": max(0, int(r.age or 0))})
 		t["lines"].append({**{k: r[k] for k in ("name", "menu_item", "qty", "modifiers_text", "note", "kitchen_status", "station", "round_no")},
 		                   "late": kitchen_rules.is_late(r.sent_on, now, late)})
 	stations = frappe.get_all("Kitchen Station", filters={"enabled": 1}, pluck="name", order_by="name")
@@ -200,12 +216,12 @@ def assign_driver(order, driver):
 	_need(MANAGERS + ("Restaurant Cashier",))
 	doc = frappe.get_doc("Restaurant Order", order, for_update=True)
 	_need_branch(doc.branch)
-	if doc.channel != "Delivery" or doc.status != "Open":
-		frappe.throw(_("Only an open delivery order has a driver"))
+	if doc.channel != "Delivery" or doc.status == "Cancelled":
+		frappe.throw(_("Only a delivery order that is not cancelled has a driver"))
 	if not frappe.db.exists("User", {"name": driver, "enabled": 1}):
 		frappe.throw(_("Unknown driver"))
-	doc.driver = driver
-	doc.save(ignore_permissions=True)
+	# written on its own: the delivery goes on after the guest has paid and a paid order refuses a full save
+	frappe.db.set_value("Restaurant Order", doc.name, "driver", driver, update_modified=False)
 	return {"driver": driver}
 
 
@@ -214,10 +230,9 @@ def set_delivery_status(order, to_status):
 	_need(FLOOR)
 	doc = frappe.get_doc("Restaurant Order", order, for_update=True)
 	_need_branch(doc.branch)
-	if doc.channel != "Delivery":
+	if doc.channel != "Delivery" or doc.status == "Cancelled":
 		frappe.throw(_("This is not a delivery order"))
 	if not delivery_rules.can_move(doc.delivery_status, to_status):
 		frappe.throw(_("A delivery cannot go from {0} to {1}").format(_(doc.delivery_status or "Pending"), _(to_status)))
-	doc.delivery_status = to_status
-	doc.save(ignore_permissions=True)
+	frappe.db.set_value("Restaurant Order", doc.name, "delivery_status", to_status, update_modified=False)
 	return {"delivery_status": to_status}

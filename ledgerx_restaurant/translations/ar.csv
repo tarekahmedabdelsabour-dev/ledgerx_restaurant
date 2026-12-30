@@ -1,6 +1,7 @@
 A Sent Dish Can Only Be Voided by a Manager,إلغاء طبق أُرسل للمطبخ للمدير فقط
 A chosen dish is not on this order,طبق مختار ليس في هذا الطلب
 A delivery cannot go from {0} to {1},لا يمكن نقل التوصيل من {0} إلى {1}
+A delivery fee cannot be negative,رسوم التوصيل لا يمكن أن تكون سالبة
 A delivery order needs a phone,طلب التوصيل يحتاج رقم هاتف
 A delivery order needs a phone and an address,طلب التوصيل يحتاج هاتفاً وعنواناً
 A discount or a delivery fee cannot be negative,الخصم أو رسوم التوصيل لا يمكن أن تكون سالبة
@@ -47,6 +48,7 @@ Commission %,العمولة %
 Company,الشركة
 Cost Center,مركز التكلفة
 Customer,العميل
+Customer {0} does not exist or is disabled,العميل {0} غير موجود أو معطّل
 Date,التاريخ
 Delivered,تم التسليم
 Delivery,التوصيل
@@ -85,7 +87,9 @@ Ingredients,المكونات
 Ingredients Issued,صُرفت المكونات
 Ingredients are issued from this warehouse when an order is closed.,تُصرف المكونات من هذا المخزن عند إغلاق الطلب.
 Ingredients of ONE portion. A ready-made sauce or dough can be a Prep Recipe item.,مكونات حصة واحدة. الصلصة أو العجينة الجاهزة يمكن أن تكون صنف وصفة تحضير.
+Invalid data,بيانات غير صالحة
 Invoice Item,صنف الفاتورة
+Invoice Total,إجمالي الفاتورة
 Kind,النوع
 Kitchen Screen,شاشة المطبخ
 Kitchen Station,محطة المطبخ
@@ -109,6 +113,8 @@ No recipe,بدون وصفة
 No recipe: nothing to issue,لا توجد وصفة: لا شيء لصرفه
 Note,ملاحظة
 On The Way,في الطريق
+Only a cashier or a manager can set the delivery fee,رسوم التوصيل يضبطها الكاشير أو المدير فقط
+Only a delivery order that is not cancelled has a driver,السائق يُعيَّن لطلب توصيل غير ملغي فقط
 Only a dine-in order can be split,يمكن تقسيم طلبات الصالة فقط
 Only a manager can cancel an order that reached the kitchen,إلغاء طلب وصل للمطبخ للمدير فقط
 Only a manager can void a dish that was sent to the kitchen,إلغاء طبق أُرسل للمطبخ للمدير فقط
@@ -194,6 +200,7 @@ The yield of the recipe of {0} must be more than zero,كمية ناتج وصفة
 There is nothing new to send,لا يوجد جديد لإرساله
 There is nothing to invoice,لا يوجد ما يُفوتر
 This is not a delivery order,هذا ليس طلب توصيل
+This order is cancelled,هذا الطلب ملغي
 To Date,إلى تاريخ
 Top Dishes,الأطباق الأكثر مبيعاً
 Total,الإجمالي

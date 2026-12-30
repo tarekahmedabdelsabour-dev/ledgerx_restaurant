@@ -78,7 +78,7 @@ def test_closing_is_idempotent_and_locked():
 	body = ast.unparse(_fn("service.py", "close_order")).replace("'", '"')
 	assert "for_update" in ast.unparse(_fn("service.py", "_lock"))
 	assert 'doc.status == "Paid"' in body and '"already": True' in body
-	assert "_issue_stock" in body and "_make_invoice" in body
+	assert "_issue_stock" in body and "_priced_invoice" in body
 	issue = ast.unparse(_fn("service.py", "_issue_stock"))
 	assert "savepoint" in issue and "rollback" in issue          # a failed stock entry never leaves half a stock ledger
 
@@ -163,3 +163,84 @@ def test_reports_respect_the_branch_limit_and_the_report_permission():
 
 def test_orders_cannot_be_edited_once_closed():
 	assert "Paid" in _src("restaurant/doctype/restaurant_order/restaurant_order.py")
+
+
+# --------------------------------------------------------------------------- review round 1 (found by the independent reviewer)
+def _q(fn):
+	return ast.unparse(fn).replace("'", '"')
+
+
+def test_taxes_come_from_the_master_and_payments_settle_against_the_real_invoice_total():
+	inv = _q(_fn("service.py", "_priced_invoice"))
+	assert "append_taxes_from_master" in inv and "insert" in inv        # set_taxes() does nothing on a new POS invoice
+	close = _q(_fn("service.py", "close_order"))
+	assert "rounded_total" in close and "grand_total" in close
+	assert close.index("_priced_invoice") < close.index("settle")        # the invoice is priced first, then the payments are checked
+	assert "doc.total, [" not in close                                    # never settle against the order's pre-tax total
+
+
+def test_the_cashier_can_see_the_invoice_total_before_paying_and_nothing_is_left_behind():
+	q = _q(_fn("service.py", "pay_quote"))
+	assert "savepoint" in q and "rollback" in q
+	api = ast.unparse(_fn("api.py", "pay_quote"))
+	assert "_need" in api and "CASHIER" in api and "POST" in api
+
+
+def test_no_site_wide_realtime_broadcast():
+	assert "publish_realtime" not in _src("service.py")
+
+
+def test_waiters_cashiers_and_kitchen_cannot_edit_orders_through_the_desk_or_rest_api():
+	d = json.load(open(os.path.join(PKG, "restaurant/doctype/restaurant_order/restaurant_order.json"), encoding="utf-8"))
+	for p in d["permissions"]:
+		if p["role"] in ("Restaurant Waiter", "Restaurant Cashier", "Restaurant Kitchen"):
+			assert not any(p.get(k) for k in ("write", "create", "delete", "submit")), p
+
+
+def test_kitchen_board_filters_the_branch_in_sql_and_computes_age_on_the_server():
+	board = _q(_fn("api.py", "kitchen_board"))
+	assert "frappe.db.sql" in board and "o.branch = %(branch)s" in board
+	assert '"age"' in board
+
+
+def test_open_orders_include_paid_deliveries_still_on_the_road_and_status_changes_do_not_resave_the_order():
+	assert "On The Way" in _q(_fn("api.py", "pos_open_orders"))
+	for name in ("set_delivery_status", "assign_driver"):
+		body = _q(_fn("api.py", name))
+		assert "set_value" in body and ".save(" not in body, name
+
+
+def test_split_bills_on_one_table_are_all_reachable():
+	t = _q(_fn("api.py", "pos_tables"))
+	assert '"orders"' in t
+
+
+def test_delivery_fee_is_entered_when_the_order_is_opened_by_a_cashier_role():
+	assert "delivery_fee" in [a.arg for a in _fn("api.py", "open_order").args.args]
+	assert "delivery_fee" in [a.arg for a in _fn("service.py", "open_order").args.args]
+	assert "رسوم التوصيل" in _src("public/pos/pos.js")
+
+
+def test_close_validates_customer_and_bad_json_is_a_clean_error():
+	assert "Customer" in _q(_fn("service.py", "close_order")) and "exists" in _q(_fn("service.py", "close_order"))
+	assert "ValueError" in _q(_fn("api.py", "_list"))
+	assert "ValueError" in _q(_fn("service.py", "recompute"))
+
+
+def test_a_recipe_less_order_is_not_counted_as_a_stock_problem():
+	issue = _q(_fn("service.py", "_issue_stock"))
+	assert "return (None, None)" in issue
+	cards = open(os.path.join(ROOT, "tools/gen_desk.py"), encoding="utf-8").read()
+	assert '"stock_note", "is", "set"' in cards
+	assert "stock_problem" in _q(_fn("service.py", "_stock_report")) and "_stock_report" in _q(_fn("service.py", "close_order"))
+
+
+def test_ready_dishes_are_served_when_the_order_is_paid():
+	assert '"Served"' in _q(_fn("service.py", "close_order"))
+
+
+def test_cashier_screen_ignores_a_stale_poll_and_kitchen_clicks_are_not_dropped():
+	pos = _src("public/pos/pos.js")
+	assert "S.seq" in pos and "pay_quote" in pos
+	k = _src("public/pos/kitchen.js")
+	assert "S.again" in k and "t.age" in k

@@ -60,7 +60,10 @@ def recompute(doc):
 	rows = [{"qty": r.qty, "rate": r.rate, "kitchen_status": r.kitchen_status} for r in doc.lines]
 	for r in doc.lines:
 		r.amount = pricing.line_amount(r.qty, r.rate)
-	t = pricing.order_totals(rows, doc.discount, doc.delivery_fee)
+	try:
+		t = pricing.order_totals(rows, doc.discount, doc.delivery_fee)
+	except ValueError as e:                       # a negative discount or fee typed on the desk: a clean message, not a crash
+		_fail(_(str(e)))
 	doc.subtotal, doc.discount, doc.delivery_fee, doc.total = t["subtotal"], t["discount"], t["delivery_fee"], t["total"]
 	if doc.channel == "Aggregator" and doc.partner:
 		doc.commission_amount = delivery_rules.commission(doc.total, frappe.db.get_value("Delivery Partner", doc.partner, "commission_percent"))
@@ -69,7 +72,7 @@ def recompute(doc):
 
 
 # --------------------------------------------------------------------------- opening and adding
-def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None, phone=None, address=None, partner=None, external_ref=None):
+def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None, phone=None, address=None, partner=None, external_ref=None, delivery_fee=0):
 	if not branch_ok(branch):
 		frappe.throw(_("You do not have permission for this branch"), frappe.PermissionError)
 	b = frappe.db.get_value("Restaurant Branch", branch, ["enabled", "default_customer"], as_dict=True)
@@ -89,9 +92,12 @@ def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None
 		_fail(_("A delivery order needs a phone and an address"))
 	if channel == "Aggregator" and not partner:
 		_fail(_("Choose the delivery application"))
+	fee = flt(delivery_fee) if channel == "Delivery" else 0
+	if fee < 0:
+		_fail(_("A delivery fee cannot be negative"))
 	doc = frappe.get_doc({"doctype": "Restaurant Order", "branch": branch, "channel": channel, "table": table if channel == "Dine-in" else None,
 	                      "guests": guests, "customer": customer or b.default_customer, "phone": phone, "address": address,
-	                      "partner": partner, "external_ref": external_ref, "opened_by": frappe.session.user,
+	                      "partner": partner, "external_ref": external_ref, "opened_by": frappe.session.user, "delivery_fee": fee,
 	                      "delivery_status": "Pending" if channel == "Delivery" else None})
 	doc.insert(ignore_permissions=True)
 	return doc.name
@@ -159,8 +165,6 @@ def send_to_kitchen(order):
 	for r in drafts:
 		r.kitchen_status, r.round_no, r.sent_on = "New", round_no, now
 	doc.save(ignore_permissions=True)
-	for st in {r.station for r in drafts}:
-		frappe.publish_realtime("restaurant_kitchen", {"branch": doc.branch, "station": st, "order": doc.name}, after_commit=True)
 	return {"round": round_no, "sent": len(drafts)}
 
 
@@ -178,7 +182,6 @@ def set_line_status(order, line, to_status):
 		values["ready_on"] = now_datetime()
 	# the kitchen keeps working after the guest has paid, so the line is written on its own (the closed order stays closed)
 	frappe.db.set_value("Restaurant Order Line", row.name, values, update_modified=False)
-	frappe.publish_realtime("restaurant_kitchen", {"branch": doc.branch, "station": row.station, "order": doc.name}, after_commit=True)
 	return {"status": to_status}
 
 
@@ -265,7 +268,7 @@ def _issue_stock(doc, branch):
 	except ValueError as e:
 		return None, str(e)
 	if not needs:
-		return None, _("No recipe: nothing to issue")
+		return None, None                       # a menu without recipes simply issues nothing: not a problem to flag
 	items = [{"item_code": i, "qty": q, "s_warehouse": branch.warehouse, "cost_center": branch.cost_center or None}
 	         for i, q in sorted(needs.items())]
 	se = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Issue", "company": branch.company, "remarks": doc.name,
@@ -281,11 +284,23 @@ def _issue_stock(doc, branch):
 	return se.name, None
 
 
+def _parse_payments(payments):
+	try:
+		rows = json.loads(payments) if isinstance(payments, str) else (payments or [])
+		return [{"mode": p["mode_of_payment"], "amount": p["amount"], "reference": p.get("reference")} for p in rows]
+	except (ValueError, KeyError, TypeError):
+		_fail(_("Invalid data"))
+
+
+def _stock_report(doc):
+	return {"stock_issued": bool(doc.stock_issued), "stock_note": doc.stock_note, "stock_problem": bool(doc.stock_note and not doc.stock_issued)}
+
+
 def close_order(order, payments, customer=None):
 	"""Pay and close: a Sales Invoice, then one stock issue. Safe to press twice."""
 	doc = _lock(order)
 	if doc.status == "Paid":
-		return {"invoice": doc.sales_invoice, "already": True}
+		return dict({"invoice": doc.sales_invoice, "already": True}, **_stock_report(doc))
 	_open(doc)
 	live = [r for r in doc.lines if r.kitchen_status != "Void"]
 	if not live:
@@ -294,30 +309,60 @@ def close_order(order, payments, customer=None):
 		_fail(_("Send the new dishes to the kitchen before paying"))
 	if doc.channel == "Delivery" and not doc.phone:
 		_fail(_("A delivery order needs a phone"))
+	if customer:
+		if not frappe.db.exists("Customer", {"name": customer, "disabled": 0}):
+			_fail(_("Customer {0} does not exist or is disabled").format(customer))
+		doc.customer = customer
 	recompute(doc)
+	rows = _parse_payments(payments)
+	branch = frappe.get_doc("Restaurant Branch", doc.branch)
+	# the invoice is priced first (taxes and rounding included); the payments are checked against ITS total, not the order's
+	si = _priced_invoice(doc, branch, rows[0]["mode"] if rows else None)
+	total = flt(si.rounded_total or si.grand_total)
 	try:
-		res = pricing.settle(doc.total, [{"mode": p["mode_of_payment"], "amount": p["amount"], "reference": p.get("reference")}
-		                                  for p in (json.loads(payments) if isinstance(payments, str) else payments)], _cash_modes())
+		res = pricing.settle(total, rows, _cash_modes())
 	except ValueError as e:
 		_fail(_(str(e)))
-	branch = frappe.get_doc("Restaurant Branch", doc.branch)
+	si.set("payments", [])
+	for p in res["booked"]:
+		si.append("payments", {"mode_of_payment": p["mode"], "amount": p["amount"]})
+	si.save(ignore_permissions=True)
+	si.submit()
 	doc.payments = []
 	for p in res["booked"]:
 		doc.append("payments", {"mode_of_payment": p["mode"], "amount": p["amount"], "reference": p.get("reference")})
-	doc.tendered, doc.change_amount = res["tendered"], res["change"]
-	if customer:
-		doc.customer = customer
-	inv = _make_invoice(doc, branch)
-	doc.sales_invoice = inv.name
+	doc.invoice_total, doc.tendered, doc.change_amount = total, res["tendered"], res["change"]
+	doc.sales_invoice = si.name
+	for r in doc.lines:
+		if r.kitchen_status == "Ready":          # a dish that is ready when the guest pays has been served
+			r.kitchen_status = "Served"
 	doc.status, doc.closed_on, doc.closed_by = "Paid", now_datetime(), frappe.session.user
 	se, note = _issue_stock(doc, branch)
 	doc.stock_entry, doc.stock_issued, doc.stock_note = se, 1 if se else 0, note
 	doc.save(ignore_permissions=True)
-	frappe.publish_realtime("restaurant_kitchen", {"branch": doc.branch, "order": doc.name, "closed": 1}, after_commit=True)
-	return {"invoice": inv.name, "change": doc.change_amount, "stock_issued": bool(se), "stock_note": note}
+	return dict({"invoice": si.name, "change": doc.change_amount, "total": total}, **_stock_report(doc))
 
 
-def _make_invoice(doc, branch):
+def pay_quote(order):
+	"""What the guest will really pay: the invoice is built, read, and rolled back (nothing is left behind)."""
+	doc = _lock(order)
+	_open(doc)
+	if not [r for r in doc.lines if r.kitchen_status != "Void"]:
+		_fail(_("There is nothing to invoice"))
+	recompute(doc)
+	branch = frappe.get_doc("Restaurant Branch", doc.branch)
+	frappe.db.savepoint("restaurant_quote")
+	try:
+		si = _priced_invoice(doc, branch, None)
+		out = {"total": flt(si.rounded_total or si.grand_total), "taxes": flt(si.total_taxes_and_charges), "net": flt(si.net_total)}
+	finally:
+		frappe.db.rollback(save_point="restaurant_quote")
+	return out
+
+
+def _priced_invoice(doc, branch, mode=None):
+	"""A Sales Invoice inserted (not submitted) with the branch's taxes. With a payment mode it is a POS invoice with a
+	zero placeholder row, so the real payments can be set once its true total is known."""
 	items = []
 	for r in doc.lines:
 		if r.kitchen_status == "Void":
@@ -330,17 +375,18 @@ def _make_invoice(doc, branch):
 			_fail(_("Set the Delivery Fee Invoice Item in Restaurant Settings first"))
 		items.append({"item_code": item, "qty": 1, "rate": flt(doc.delivery_fee), "description": _("Delivery fee"), "cost_center": branch.cost_center or None})
 	inv = {"doctype": "Sales Invoice", "customer": doc.customer or branch.default_customer, "company": branch.company, "posting_date": frappe.utils.today(),
-	       "set_posting_time": 0, "is_pos": 1, "update_stock": 0, "discount_amount": flt(doc.discount), "items": items, "remarks": doc.name,
-	       "payments": [{"mode_of_payment": p.mode_of_payment, "amount": p.amount} for p in doc.payments]}
+	       "set_posting_time": 0, "is_pos": 1 if mode else 0, "update_stock": 0, "discount_amount": flt(doc.discount), "items": items, "remarks": doc.name}
+	if mode:
+		inv["payments"] = [{"mode_of_payment": mode, "amount": 0}]
 	if branch.taxes_template:
 		inv["taxes_and_charges"] = branch.taxes_template
 	if frappe.get_meta("Sales Invoice").has_field("restaurant_order"):
 		inv["restaurant_order"] = doc.name
 	si = frappe.get_doc(inv)
-	if branch.taxes_template and hasattr(si, "set_taxes"):
-		si.set_taxes()                          # fills the tax rows of the template (the owner's own set-up)
+	si.set("taxes", [])
+	if branch.taxes_template:
+		si.append_taxes_from_master()            # set_taxes() does nothing on a new POS invoice; the template is added explicitly
 	si.insert(ignore_permissions=True)
-	si.submit()
 	return si
 
 

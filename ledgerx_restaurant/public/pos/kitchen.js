@@ -3,7 +3,7 @@
 	"use strict";
 	const RX = window.RX;
 	const h = RX.h;
-	const S = { profile: null, branch: null, station: "", tickets: [], stations: [], busy: false, timer: null, seen: {} };
+	const S = { profile: null, branch: null, station: "", tickets: [], stations: [], busy: false, again: false, timer: null, seen: {} };
 	const $ = function (id) { return document.getElementById(id); };
 	const NEXT = { New: ["Preparing", "ابدأ"], Preparing: ["Ready", "جاهز"], Ready: ["Served", "تم التقديم"] };
 	const STATUS_AR = { New: "جديد", Preparing: "قيد التحضير", Ready: "جاهز" };
@@ -17,11 +17,6 @@
 		return ["Restaurant Kitchen", "Restaurant Manager", "Restaurant Admin", "System Manager"].some(function (r) { return mine.indexOf(r) >= 0; });
 	}
 
-	function ageMinutes(since) {
-		if (!since) return 0;
-		return Math.max(0, Math.floor((Date.now() - new Date(String(since).replace(" ", "T")).getTime()) / 60000));
-	}
-
 	function render() {
 		$("station").innerHTML = '<option value="">كل المحطات</option>' + S.stations.map(function (s) {
 			return '<option value="' + h(s) + '"' + (s === S.station ? " selected" : "") + ">" + h(s) + "</option>";
@@ -31,7 +26,7 @@
 		el.innerHTML = S.tickets.map(function (t) {
 			const late = t.lines.some(function (l) { return l.late; });
 			const title = t.channel === "Dine-in" ? "طاولة " + h(t.table || "") : h({ Takeaway: "استلام", Delivery: "توصيل", Aggregator: "تطبيق" }[t.channel] || t.channel);
-			return '<article class="rx-kt' + (late ? " late" : "") + '"><header><b>' + title + "</b><span>" + ageMinutes(t.since) + " د</span></header><small>" + h(t.order) + "</small><ul>" +
+			return '<article class="rx-kt' + (late ? " late" : "") + '"><header><b>' + title + "</b><span>" + (t.age || 0) + " د</span></header><small>" + h(t.order) + "</small><ul>" +
 				t.lines.map(function (l) {
 					const nx = NEXT[l.kitchen_status];
 					const can = nx && (nx[0] === "Served" ? floorRole() : kitchenRole());
@@ -44,7 +39,8 @@
 	}
 
 	async function load() {
-		if (!S.branch || S.busy) return;
+		if (!S.branch) return;
+		if (S.busy) { S.again = true; return; }        // asked while loading: load once more when this one ends
 		S.busy = true;
 		try {
 			const r = await RX.call("kitchen_board", { branch: S.branch, station: S.station || null });
@@ -53,7 +49,7 @@
 			render();
 			if (fresh && S.armed) beep();
 			S.armed = true;
-		} catch (e) { RX.fail(e); } finally { S.busy = false; }
+		} catch (e) { RX.fail(e); } finally { S.busy = false; if (S.again) { S.again = false; load(); } }
 	}
 
 	function beep() {
@@ -83,7 +79,7 @@
 
 	document.addEventListener("click", async function (ev) {
 		const b = ev.target.closest("button[data-line]");
-		if (!b || S.busy) return;
+		if (!b) return;
 		b.disabled = true;
 		try { await RX.call("kitchen_move", { order: b.dataset.order, line: b.dataset.line, to_status: b.dataset.to }, true); } catch (e) { RX.fail(e); }
 		await load();

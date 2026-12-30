@@ -100,3 +100,40 @@ def test_kitchen_screen_lists_tickets_and_moves_a_dish(browser):
 	moved = [json.loads(c[1]) for c in calls if c[0] == "kitchen_move"]
 	assert moved and moved[0]["to_status"] == "Preparing" and moved[0]["order"] == "RO-1" and moved[0]["line"] == "L1"
 	assert errors == [], errors
+
+
+def test_a_table_with_split_bills_asks_which_one_to_open(browser):
+	calls = []
+	two = [dict(TABLES[0], order="RO-1", total=80, orders=[{"name": "RO-1", "total": 50, "split_from": None}, {"name": "RO-2", "total": 30, "split_from": "RO-1"}])]
+	answers = {"pos_profile": PROFILE, "pos_menu": MENU, "pos_tables": two, "pos_open_orders": [], "pos_order": dict(ORDER, name="RO-2")}
+	page, errors = _open(browser, "restaurant-pos.html", answers, calls)
+	page.wait_for_selector(".rx-table")
+	page.click(".rx-table")
+	page.wait_for_selector("#dialog select")
+	assert page.locator("#dialog option").count() == 2
+	page.select_option("#dialog select", "RO-2")
+	page.click("#dialog button[type=submit]")
+	page.wait_for_selector(".rx-line")
+	assert page.locator(".rx-ticket-head small").inner_text() == "RO-2"      # the chosen bill, not the first one
+	assert errors == [], errors
+
+
+def test_paying_uses_the_real_invoice_total_not_the_order_total(browser):
+	calls = []
+	sent = dict(ORDER, lines=[dict(LINE, kitchen_status="Served", round_no=1)])
+	answers = {"pos_profile": PROFILE, "pos_menu": MENU, "pos_tables": [dict(TABLES[0], order="RO-1", total=50, orders=[{"name": "RO-1", "total": 50, "split_from": None}])],
+	           "pos_open_orders": [], "pos_order": sent, "pay_quote": {"total": 57, "taxes": 7, "net": 50}, "close_order": {"invoice": "INV-1", "change": 3, "stock_problem": False}}
+	page, errors = _open(browser, "restaurant-pos.html", answers, calls)
+	page.wait_for_selector(".rx-table")
+	page.click(".rx-table")
+	page.wait_for_selector('[data-act="pay"]:not([disabled])')
+	page.click('[data-act="pay"]')
+	page.wait_for_selector('#dialog input[name="m_Cash"]')
+	assert page.input_value('#dialog input[name="m_Cash"]') == "57"          # pre-filled with the invoice total, taxes in
+	assert "٥٧" in page.locator("#dialog h2").inner_text()                # money is shown in Arabic digits
+	page.fill('#dialog input[name="m_Cash"]', "60")
+	page.click("#dialog button[type=submit]")
+	page.wait_for_timeout(300)
+	closed = [json.loads(c[1]) for c in calls if c[0] == "close_order"]
+	assert closed and json.loads(closed[0]["payments"]) == [{"mode_of_payment": "Cash", "amount": 60}]
+	assert errors == [], errors

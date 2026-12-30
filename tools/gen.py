@@ -72,9 +72,9 @@ _ADMIN = [("Restaurant Admin", "cr_w_d_exp_rep_prt_eml_shr"), ("System Manager",
 PERMS = {
 	# reference data (menu, tables, branches, recipes): Admin maintains it, the manager edits it, everyone else reads
 	"master": _ADMIN + [("Restaurant Manager", "r_w_cr_rep_prt")] + [(r, "r_rep_prt") for r in ALL_ROLES if r != "Restaurant Manager"],
-	# orders: the floor and the cashier work them from the screens; the desk gives the same people read/edit
-	"order": _ADMIN + [("Restaurant Manager", "r_w_cr_exp_rep_prt_eml_shr"), ("Restaurant Cashier", "r_w_cr_rep_prt"),
-		("Restaurant Waiter", "r_w_cr_rep_prt"), ("Restaurant Kitchen", "r")],
+	# orders: the floor and the cashier work them from the screens only (the server writes); the desk gives them read, the manager edit
+	"order": _ADMIN + [("Restaurant Manager", "r_w_cr_exp_rep_prt_eml_shr"), ("Restaurant Cashier", "r_rep_prt"),
+		("Restaurant Waiter", "r_rep_prt"), ("Restaurant Kitchen", "r")],
 	# written by the server only (kitchen tickets, stock issues): people read it, nobody types it
 	"ledger": [("Restaurant Admin", "r_exp_rep_prt"), ("System Manager", "r_exp_rep_prt"), ("Restaurant Manager", "r_exp_rep_prt"),
 		("Restaurant Cashier", "r_rep_prt"), ("Restaurant Kitchen", "r")],

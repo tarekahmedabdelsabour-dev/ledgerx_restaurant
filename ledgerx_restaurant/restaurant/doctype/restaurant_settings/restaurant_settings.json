@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-29 06:43:38.977805",
+ "creation": "2026-12-30 06:29:52.147539",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -37,7 +37,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-29 06:43:38.977805",
+ "modified": "2026-12-30 06:29:52.147539",
  "modified_by": "Administrator",
  "module": "Restaurant",
  "name": "Restaurant Settings",

@@ -36,7 +36,7 @@ import dash  # noqa: E402
 CARDS = [
 	("Open Restaurant Orders", "Restaurant Order", [("status", "=", "Open")]),
 	("Open Delivery Orders", "Restaurant Order", [("status", "=", "Open"), ("channel", "=", "Delivery")]),
-	("Paid Orders Without Stock Issue", "Restaurant Order", [("status", "=", "Paid"), ("stock_issued", "=", 0)]),
+	("Paid Orders Without Stock Issue", "Restaurant Order", [("status", "=", "Paid"), ("stock_issued", "=", 0), ("stock_note", "is", "set")]),
 ]
 CHARTS = [
 	{"name": "Restaurant Orders by Channel", "doctype": "Restaurant Order", "kind": "group", "by": "channel", "type": "Donut", "filters": [("status", "=", "Paid")]},

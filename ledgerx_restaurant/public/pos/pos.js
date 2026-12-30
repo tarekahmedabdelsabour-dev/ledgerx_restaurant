@@ -6,7 +6,7 @@
 
 	const S = {
 		profile: null, branch: null, menu: null, tables: [], opens: [], order: null,
-		pendingTable: null, pendingChannel: null, cat: null, left: "tables", busy: false,
+		pendingTable: null, pendingChannel: null, cat: null, left: "tables", busy: false, seq: 0,
 	};
 	const $ = function (id) { return document.getElementById(id); };
 	const STATUS_AR = { Draft: "جديد", New: "في الانتظار", Preparing: "قيد التحضير", Ready: "جاهز", Served: "تم التقديم", Void: "ملغي" };
@@ -46,10 +46,12 @@
 	}
 
 	async function loadBranch() {
+		const seq = ++S.seq;                       // an older answer arriving late must not overwrite a newer screen
 		const r = await Promise.all([RX.call("pos_menu", { branch: S.branch }), RX.call("pos_tables", { branch: S.branch }), RX.call("pos_open_orders", { branch: S.branch })]);
+		if (seq !== S.seq) return;
 		S.menu = r[0]; S.tables = r[1]; S.opens = r[2];
 		if (!S.cat || !S.menu.categories.some(function (c) { return c.name === S.cat; })) S.cat = S.menu.categories.length ? S.menu.categories[0].name : null;
-		if (S.order) { try { S.order = await RX.call("pos_order", { order: S.order.name }); } catch (e) { S.order = null; } }
+		if (S.order) { try { const o = await RX.call("pos_order", { order: S.order.name }); if (seq !== S.seq) return; S.order = o; } catch (e) { S.order = null; } }
 		render();
 	}
 
@@ -70,7 +72,7 @@
 					const cur = (S.order && S.order.table === t.name) || S.pendingTable === t.name;
 					return '<button type="button" class="rx-table' + (t.order ? " busy" : "") + (cur ? " cur" : "") + '" data-act="table" data-table="' + h(t.name) +
 						'" data-order="' + h(t.order || "") + '"><b>' + h(t.table_name) + "</b>" +
-						(t.order ? "<span>" + money(t.total) + "</span>" : "<span>" + (t.seats ? h(t.seats) + " مقاعد" : "فارغة") + "</span>") + "</button>";
+						(t.order ? "<span>" + (t.orders && t.orders.length > 1 ? t.orders.length + " فواتير · " : "") + money(t.total) + "</span>" : "<span>" + (t.seats ? h(t.seats) + " مقاعد" : "فارغة") + "</span>") + "</button>";
 				}).join("") + "</div>";
 			}).join("") : '<p class="rx-empty">لا توجد طاولات لهذا الفرع. أضفها من إعداد المطعم.</p>';
 		} else {
@@ -146,8 +148,10 @@
 
 	function ticketButtons(o) {
 		if (o.status !== "Open") {
+			const road = o.status === "Paid" && o.channel === "Delivery" && ["Pending", "On The Way"].indexOf(o.delivery_status || "Pending") >= 0;
 			return '<div class="rx-done">' + (o.status === "Paid" ? "تم الدفع · فاتورة " + h(o.sales_invoice || "") : "ملغي") +
-				(o.status === "Paid" && !o.stock_issued ? '<small class="rx-warn">لم تُصرف المكونات من المخزن: ' + h(o.stock_note || "") + "</small>" : "") + "</div>";
+				(o.status === "Paid" && !o.stock_issued && o.stock_note ? '<small class="rx-warn">لم تُصرف المكونات من المخزن: ' + h(o.stock_note) + "</small>" : "") + "</div>" +
+				(road ? '<div class="rx-buttons">' + deliveryBlock(o) + "</div>" : "");
 		}
 		const drafts = o.lines.some(function (l) { return l.kitchen_status === "Draft"; });
 		const sent = o.lines.some(function (l) { return l.kitchen_status !== "Draft" && l.kitchen_status !== "Void"; });
@@ -172,9 +176,11 @@
 
 	// ---------------------------------------------------------------- actions
 	async function reloadOrder(name) {
-		S.order = await RX.call("pos_order", { order: name || S.order.name });
-		S.pendingTable = null; S.pendingChannel = null;
+		const seq = ++S.seq;
+		const order = await RX.call("pos_order", { order: name || S.order.name });
 		const r = await Promise.all([RX.call("pos_tables", { branch: S.branch }), RX.call("pos_open_orders", { branch: S.branch })]);
+		if (seq !== S.seq) return;
+		S.order = order; S.pendingTable = null; S.pendingChannel = null;
 		S.tables = r[0]; S.opens = r[1];
 		render();
 	}
@@ -217,15 +223,17 @@
 
 	async function pay() {
 		const o = S.order;
+		const quote = await RX.call("pay_quote", { order: o.name }, true);     // the real total: taxes and rounding included
+		const due = quote.total;
 		const modes = S.profile.modes;
 		const fields = modes.map(function (m) { return { name: "m_" + m.name, label: m.name + (m.type === "Cash" ? " (نقدي)" : ""), type: "number", value: "", placeholder: "0" }; });
 		const cash = modes.filter(function (m) { return m.type === "Cash"; })[0];
-		if (cash) { const f = fields.filter(function (x) { return x.name === "m_" + cash.name; })[0]; f.value = o.total; }
-		const r = await RX.ask("الدفع — الإجمالي " + money(o.total), fields, "تأكيد الدفع");
+		if (cash) { const f = fields.filter(function (x) { return x.name === "m_" + cash.name; })[0]; f.value = due; }
+		const r = await RX.ask("الدفع — الإجمالي " + money(due) + (RX.num(quote.taxes) ? " (شامل الضريبة " + money(quote.taxes) + ")" : ""), fields, "تأكيد الدفع");
 		if (!r) return;
 		const payments = modes.map(function (m) { return { mode_of_payment: m.name, amount: RX.num(r["m_" + m.name]) }; }).filter(function (p) { return p.amount > 0; });
 		const res = await RX.call("close_order", { order: o.name, payments: JSON.stringify(payments) }, true);
-		RX.flash("تم الدفع" + (res.change ? " · الباقي " + money(res.change) : "") + (res.stock_issued ? "" : " · لم تُصرف المكونات"), res.stock_issued ? "ok" : "warn");
+		RX.flash("تم الدفع" + (res.change ? " · الباقي " + money(res.change) : "") + (res.stock_problem ? " · لم تُصرف المكونات" : ""), res.stock_problem ? "warn" : "ok");
 		await reloadOrder(o.name);
 	}
 
@@ -244,7 +252,10 @@
 
 	async function newOrder(channel) {
 		let fields = [];
-		if (channel === "Delivery") fields = [{ name: "customer_name", label: "اسم العميل", type: "text" }, { name: "phone", label: "الهاتف", type: "tel" }, { name: "address", label: "العنوان", type: "textarea" }];
+		if (channel === "Delivery") {
+			fields = [{ name: "phone", label: "الهاتف", type: "tel" }, { name: "address", label: "العنوان", type: "textarea" }];
+			if (isCashier()) fields.push({ name: "delivery_fee", label: "رسوم التوصيل", type: "number", value: "" });
+		}
 		if (channel === "Aggregator") fields = [
 			{ name: "partner", label: "التطبيق", type: "select", options: S.profile.partners.map(function (p) { return { value: p.name, label: p.name }; }) },
 			{ name: "external_ref", label: "رقم الطلب في التطبيق", type: "text" }];
@@ -255,6 +266,7 @@
 			if (!r) return;
 			if (channel === "Delivery" && (!r.phone || !r.address)) { RX.flash("الهاتف والعنوان مطلوبان للتوصيل", "err"); return; }
 			args = Object.assign(args, { phone: r.phone || null, address: r.address || null, partner: r.partner || null, external_ref: r.external_ref || null });
+			if (channel === "Delivery" && RX.num(r.delivery_fee) > 0) args.delivery_fee = RX.num(r.delivery_fee);
 		}
 		S.order = null; S.pendingTable = null; S.pendingChannel = args;
 		render();
@@ -262,8 +274,16 @@
 
 	const ACTIONS = {
 		cat: function (d) { S.cat = d.cat; renderMenu(); },
-		table: function (d) {
-			if (d.order) return reloadOrder(d.order);
+		table: async function (d) {
+			const t = S.tables.filter(function (x) { return x.name === d.table; })[0];
+			const orders = (t && t.orders) || [];
+			if (orders.length > 1) {                 // a split bill: the cashier picks which one
+				const r = await RX.ask("اختر فاتورة الطاولة", [{ name: "o", label: "الفاتورة", type: "select",
+					options: orders.map(function (o, i) { return { value: o.name, label: (o.split_from ? "فاتورة مقسّمة " : "فاتورة ") + (i + 1) + " — " + money(o.total) }; }) }], "فتح");
+				if (r && r.o) await reloadOrder(r.o);
+				return;
+			}
+			if (orders.length === 1) return reloadOrder(orders[0].name);
 			S.order = null; S.pendingChannel = null; S.pendingTable = d.table; render();
 		},
 		"open-order": function (d) { return reloadOrder(d.order); },
