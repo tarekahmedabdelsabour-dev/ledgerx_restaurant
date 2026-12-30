@@ -85,7 +85,7 @@ def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None
 		if not t or t.branch != branch or not t.enabled:
 			_fail(_("Table {0} does not belong to this branch").format(table))
 		frappe.db.get_value("Restaurant Table", table, "name", for_update=True)       # two waiters opening one table wait here
-		busy = frappe.db.get_value("Restaurant Order", {"table": table, "status": "Open"}, "name")
+		busy = frappe.db.get_value("Restaurant Order", {"dining_table": table, "status": "Open"}, "name")
 		if busy:
 			_fail(_("Table {0} already has the open order {1}").format(table, busy))
 	if channel == "Delivery" and not (phone and address):
@@ -95,7 +95,7 @@ def open_order(branch, channel="Dine-in", table=None, guests=None, customer=None
 	fee = flt(delivery_fee) if channel == "Delivery" else 0
 	if fee < 0:
 		_fail(_("A delivery fee cannot be negative"))
-	doc = frappe.get_doc({"doctype": "Restaurant Order", "branch": branch, "channel": channel, "table": table if channel == "Dine-in" else None,
+	doc = frappe.get_doc({"doctype": "Restaurant Order", "branch": branch, "channel": channel, "dining_table": table if channel == "Dine-in" else None,
 	                      "guests": guests, "customer": customer or b.default_customer, "phone": phone, "address": address,
 	                      "partner": partner, "external_ref": external_ref, "opened_by": frappe.session.user, "delivery_fee": fee,
 	                      "delivery_status": "Pending" if channel == "Delivery" else None})
@@ -217,7 +217,7 @@ def split_order(order, picks):
 		keep, moved = split.split_lines(lines, [(n, q) for n, q in picks])
 	except ValueError as e:
 		_fail(_(str(e)))
-	new = frappe.get_doc({"doctype": "Restaurant Order", "branch": doc.branch, "channel": doc.channel, "table": doc.table, "customer": doc.customer,
+	new = frappe.get_doc({"doctype": "Restaurant Order", "branch": doc.branch, "channel": doc.channel, "dining_table": doc.dining_table, "customer": doc.customer,
 	                      "guests": None, "opened_by": frappe.session.user, "split_from": doc.name})
 	by = {r.name: r for r in doc.lines}
 	picked = {m["name"]: m["qty"] for m in moved}

@@ -1,13 +1,13 @@
 {
  "actions": [],
- "creation": "2026-12-30 06:48:00.727849",
+ "creation": "2026-12-30 06:56:05.205406",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "branch",
   "channel",
   "status",
-  "table",
+  "dining_table",
   "column_break_1",
   "customer",
   "guests",
@@ -73,7 +73,7 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "table",
+   "fieldname": "dining_table",
    "fieldtype": "Link",
    "label": "Table",
    "options": "Restaurant Table",
@@ -289,7 +289,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 06:48:00.727849",
+ "modified": "2026-12-30 06:56:05.205406",
  "modified_by": "Administrator",
  "module": "Restaurant",
  "name": "Restaurant Order",
@@ -352,7 +352,7 @@
  "states": [],
  "autoname": "format:RO-{YYYY}-{#####}",
  "title_field": "customer",
- "search_fields": "branch,table,customer,phone",
+ "search_fields": "branch,dining_table,customer,phone",
  "icon": "fa fa-file-text-o",
  "track_changes": 1,
  "allow_import": 1,

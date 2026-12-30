@@ -173,12 +173,12 @@ DOCTYPES.append(dict(
 
 DOCTYPES.append(dict(
 	name="Restaurant Order", autoname="format:RO-{YYYY}-{#####}", title_field="customer", icon="fa fa-file-text-o",
-	search_fields="branch,table,customer,phone", perms="order", no_copy_doc=True,
+	search_fields="branch,dining_table,customer,phone", perms="order", no_copy_doc=True,
 	fields=[
 		F("branch", "Link", "Branch", options="Restaurant Branch", reqd=1, in_list_view=1, set_only_once=1),
 		F("channel", "Select", "Channel", options=CHANNELS, default="Dine-in", reqd=1, in_list_view=1, set_only_once=1),
 		F("status", "Select", "Status", options=ORDER_STATUS, default="Open", read_only=1, in_list_view=1),
-		F("table", "Link", "Table", options="Restaurant Table", in_list_view=1),
+		F("dining_table", "Link", "Table", options="Restaurant Table", in_list_view=1),
 		C(),
 		F("customer", "Link", "Customer", options="Customer", description="Empty = the branch's walk-in customer."),
 		F("guests", "Int", "Guests"),

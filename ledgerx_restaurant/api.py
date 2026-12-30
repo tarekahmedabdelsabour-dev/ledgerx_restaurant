@@ -75,8 +75,8 @@ def pos_tables(branch):
 	tables = frappe.get_all("Restaurant Table", filters={"branch": branch, "enabled": 1}, fields=["name", "table_name", "section", "seats"], order_by="section, table_name")
 	by_table = {}
 	for o in frappe.get_all("Restaurant Order", filters={"branch": branch, "status": "Open", "channel": "Dine-in"},
-	                        fields=["name", "table", "total", "split_from"], order_by="creation"):
-		by_table.setdefault(o.table, []).append({"name": o.name, "total": flt(o.total), "split_from": o.split_from})
+	                        fields=["name", "dining_table", "total", "split_from"], order_by="creation"):
+		by_table.setdefault(o.dining_table, []).append({"name": o.name, "total": flt(o.total), "split_from": o.split_from})
 	for t in tables:
 		orders = by_table.get(t["name"], [])
 		t["orders"] = orders                       # a split bill leaves several open orders on one table
@@ -105,9 +105,11 @@ def pos_order(order):
 	out = doc.as_dict()
 	out["lines"] = [{k: r.get(k) for k in ("name", "menu_item", "qty", "rate", "amount", "modifiers_text", "note", "kitchen_status", "station", "round_no", "void_reason")}
 	                for r in doc.lines]
-	return {k: out.get(k) for k in ("name", "branch", "channel", "status", "table", "customer", "guests", "subtotal", "discount", "delivery_fee", "total",
+	res = {k: out.get(k) for k in ("name", "branch", "channel", "status", "customer", "guests", "subtotal", "discount", "delivery_fee", "total",
 	                                "invoice_total", "tendered", "change_amount", "phone", "address", "driver", "delivery_status", "partner", "external_ref",
 	                                "commission_amount", "sales_invoice", "stock_issued", "stock_note", "lines")}
+	res["table"] = out.get("dining_table")       # the screens keep calling it "table"; the database field is dining_table
+	return res
 
 
 # --------------------------------------------------------------------------- floor writes
@@ -184,7 +186,7 @@ def kitchen_board(branch, station=None):
 	now = now_datetime()
 	rows = frappe.db.sql(
 		"""select l.name, l.parent, l.menu_item, l.qty, l.modifiers_text, l.note, l.kitchen_status, l.station, l.round_no, l.sent_on,
-		          o.`table` as `table`, o.channel, timestampdiff(minute, l.sent_on, %(now)s) as age
+		          o.dining_table as `table`, o.channel, timestampdiff(minute, l.sent_on, %(now)s) as age
 		   from `tabRestaurant Order Line` l join `tabRestaurant Order` o on o.name = l.parent
 		   where l.parenttype = 'Restaurant Order' and o.branch = %(branch)s and o.status in ('Open', 'Paid')
 		     and l.kitchen_status in ('New', 'Preparing', 'Ready') and (%(station)s = '' or l.station = %(station)s)

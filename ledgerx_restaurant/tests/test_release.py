@@ -257,3 +257,13 @@ def test_every_module_folder_is_a_python_package():
 	for d in glob.glob(os.path.join(PKG, "*", "doctype", "*")):
 		if os.path.isdir(d) and not d.endswith("__pycache__"):
 			assert os.path.isfile(os.path.join(d, "__init__.py")), f"{d} has no __init__.py"
+
+
+def test_no_link_field_is_named_like_a_tab_prefixed_table():
+	"""Frappe's list view asks for '<link field>.<title field>' and its parser reads a leading 'tab' as the prefix of a table
+	name: a Link called 'table' became the DocType 'le' ('DocType le not found') on the Restaurant Order list."""
+	for f in glob.glob(os.path.join(PKG, "*", "doctype", "*", "*.json")):
+		d = json.load(open(f, encoding="utf-8"))
+		for fld in d.get("fields", []):
+			if fld["fieldtype"] in ("Link", "Dynamic Link", "Table", "Table MultiSelect"):
+				assert not fld["fieldname"].lower().startswith("tab"), f"{d['name']}.{fld['fieldname']}"
