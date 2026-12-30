@@ -1,13 +1,14 @@
 {
  "actions": [],
- "creation": "2026-12-30 11:42:37.996517",
+ "creation": "2026-12-30 22:23:42.419094",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "delivery_item",
   "void_needs_manager",
   "kitchen_alert_minutes",
-  "brand_name"
+  "brand_name",
+  "receipt_footer"
  ],
  "fields": [
   {
@@ -34,10 +35,16 @@
    "fieldtype": "Data",
    "label": "Screen Title",
    "description": "Shown at the top of the cashier and kitchen screens. Empty = LedgerX Restaurants."
+  },
+  {
+   "fieldname": "receipt_footer",
+   "fieldtype": "Small Text",
+   "label": "Receipt Footer",
+   "description": "Printed at the bottom of every receipt (opening hours, a thank-you, a page). Empty = a thank-you line."
   }
  ],
  "links": [],
- "modified": "2026-12-30 11:42:37.996517",
+ "modified": "2026-12-30 22:23:42.419094",
  "modified_by": "Administrator",
  "module": "Restaurant",
  "name": "Restaurant Settings",

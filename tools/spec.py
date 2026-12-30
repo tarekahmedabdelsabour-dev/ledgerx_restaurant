@@ -138,6 +138,7 @@ DOCTYPES.append(dict(
 		F("void_needs_manager", "Check", "A Sent Dish Can Only Be Voided by a Manager", default="1"),
 		F("kitchen_alert_minutes", "Int", "Mark a Kitchen Ticket Late After (minutes)", description="Empty or 0 = never marked late."),
 		F("brand_name", "Data", "Screen Title", description="Shown at the top of the cashier and kitchen screens. Empty = LedgerX Restaurants."),
+		F("receipt_footer", "Small Text", "Receipt Footer", description="Printed at the bottom of every receipt (opening hours, a thank-you, a page). Empty = a thank-you line."),
 	],
 ))
 

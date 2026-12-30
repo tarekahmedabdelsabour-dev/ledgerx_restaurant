@@ -151,6 +151,7 @@
 			const road = o.status === "Paid" && o.channel === "Delivery" && ["Pending", "On The Way"].indexOf(o.delivery_status || "Pending") >= 0;
 			return '<div class="rx-done">' + (o.status === "Paid" ? "تم الدفع · فاتورة " + h(o.sales_invoice || "") : "ملغي") +
 				(o.status === "Paid" && !o.stock_issued && o.stock_note ? '<small class="rx-warn">لم تُصرف المكونات من المخزن: ' + h(o.stock_note) + "</small>" : "") + "</div>" +
+				(o.status === "Paid" && isCashier() ? '<div class="rx-buttons"><button type="button" class="rx-btn rx-btn-ghost" data-act="receipt">طباعة الإيصال</button></div>' : "") +
 				(road ? '<div class="rx-buttons">' + deliveryBlock(o) + "</div>" : "");
 		}
 		const drafts = o.lines.some(function (l) { return l.kitchen_status === "Draft"; });
@@ -235,6 +236,13 @@
 		const res = await RX.call("close_order", { order: o.name, payments: JSON.stringify(payments) }, true);
 		RX.flash("تم الدفع" + (res.change ? " · الباقي " + money(res.change) : "") + (res.stock_problem ? " · لم تُصرف المكونات" : ""), res.stock_problem ? "warn" : "ok");
 		await reloadOrder(o.name);
+		await printReceipt(o.name);
+	}
+
+	/* The receipt is a convenience: if it cannot be fetched or printed, the payment stays done and the cashier is told. */
+	async function printReceipt(name) {
+		try { RX.printReceipt(await RX.call("receipt", { order: name })); }
+		catch (e) { RX.flash("تعذّرت طباعة الإيصال — جرّب «طباعة الإيصال» من الطلب", "warn"); }
 	}
 
 	async function split() {
@@ -319,6 +327,7 @@
 			if (!r) return;
 			await RX.call("assign_driver", { order: S.order.name, driver: r.driver }, true); await reloadOrder();
 		},
+		receipt: async function () { await printReceipt(S.order.name); },
 		dstatus: async function (d) { await RX.call("set_delivery_status", { order: S.order.name, to_status: d.to }, true); await reloadOrder(); },
 	};
 

@@ -118,6 +118,7 @@ Only a delivery order that is not cancelled has a driver,السائق يُعيَ
 Only a dine-in order can be split,يمكن تقسيم طلبات الصالة فقط
 Only a manager can cancel an order that reached the kitchen,إلغاء طلب وصل للمطبخ للمدير فقط
 Only a manager can void a dish that was sent to the kitchen,إلغاء طبق أُرسل للمطبخ للمدير فقط
+Only a paid order has a receipt,الإيصال متاح للطلب المدفوع فقط
 Only an open delivery order has a driver,السائق يُعيَّن لطلب توصيل مفتوح فقط
 Only cash can be handed over above the total,الزيادة عن الإجمالي مسموحة للنقدي فقط
 Open,مفتوح
@@ -143,11 +144,13 @@ Prep Recipe,وصفة تحضير
 Prep recipes are nested too deeply,وصفات التحضير متداخلة بعمق زائد
 Preparing,قيد التحضير
 Price List,قائمة الأسعار
+"Printed at the bottom of every receipt (opening hours, a thank-you, a page). Empty = a thank-you line.",يُطبع أسفل كل إيصال (مواعيد العمل أو عبارة شكر أو رقم صفحة). فارغ = عبارة شكر.
 Quantity,الكمية
 Quantity Sold,الكمية المباعة
 Rate,السعر
 Ready,جاهز
 Ready On,وقت الجاهزية
+Receipt Footer,تذييل الإيصال
 Received,المستلم
 Recipe,الوصفة
 Recipe Line,مكوّن الوصفة
@@ -163,6 +166,7 @@ Restaurant Orders per Day,الطلبات في اليوم
 Restaurant Sales per Week,المبيعات في الأسبوع
 Restaurant Settings,إعدادات المطعم
 Restaurant Table,طاولة
+Restaurants,المطاعم
 Round,الدفعة
 Row {0}: an Add with an ingredient needs a quantity,الصف {0}: الإضافة بمكوّن تحتاج كمية
 Sales,المبيعات

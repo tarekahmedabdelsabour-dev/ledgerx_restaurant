@@ -137,3 +137,40 @@ def test_paying_uses_the_real_invoice_total_not_the_order_total(browser):
 	closed = [json.loads(c[1]) for c in calls if c[0] == "close_order"]
 	assert closed and json.loads(closed[0]["payments"]) == [{"mode_of_payment": "Cash", "amount": 60}]
 	assert errors == [], errors
+
+
+RECEIPT = {"title": "Grill <b>House</b>", "company": "Co", "order": "RO-1", "invoice": "INV-1", "when": "2026-12-30 21:05:09", "channel": "Dine-in",
+           "table": "T1", "customer": "Walk", "cashier": "c@x.com",
+           "lines": [{"name": "Burger <img src=x onerror=alert(1)>", "qty": 1, "rate": 50, "amount": 50, "mods": "no onion"}],
+           "subtotal": 50, "discount": 0, "delivery_fee": 0, "net": 50, "taxes": [{"label": "VAT 14%", "amount": 7}], "rounding": 0, "total": 57,
+           "payments": [{"mode": "Cash", "amount": 57}], "tendered": 60, "change": 3, "footer": "شكراً لزيارتكم"}
+
+
+def test_paying_prints_the_receipt_and_a_paid_order_can_reprint_it(browser):
+	calls = []
+	paid = dict(ORDER, status="Paid", sales_invoice="INV-1", lines=[dict(LINE, kitchen_status="Served", round_no=1)])
+	answers = {"pos_profile": PROFILE, "pos_menu": MENU, "pos_tables": [dict(TABLES[0], order="RO-1", total=50, orders=[{"name": "RO-1", "total": 50, "split_from": None}])],
+	           "pos_open_orders": [], "pos_order": dict(paid, status="Open", sales_invoice=None), "pay_quote": {"total": 57, "taxes": 7, "net": 50},
+	           "close_order": {"invoice": "INV-1", "change": 3, "stock_problem": False}, "receipt": RECEIPT}
+	page, errors = _open(browser, "restaurant-pos.html", answers, calls)
+	page.wait_for_selector(".rx-table")
+	page.evaluate("window.__printed = []; RX.printHtml = function (html) { window.__printed.push(html); }; 0")
+	page.click(".rx-table")
+	page.wait_for_selector('[data-act="pay"]:not([disabled])')
+	page.click('[data-act="pay"]')
+	page.wait_for_selector('#dialog input[name="m_Cash"]')
+	page.fill('#dialog input[name="m_Cash"]', "60")
+	page.click("#dialog button[type=submit]")
+	page.wait_for_function("window.__printed.length === 1")
+	html = page.evaluate("window.__printed[0]")
+	assert "&lt;b&gt;House&lt;/b&gt;" in html and "<img" not in html           # every value is escaped
+	assert "VAT 14%" in html and "INV-1" in html and "شكراً لزيارتكم" in html and 'dir="rtl"' in html
+	assert [c[0] for c in calls].count("receipt") == 1
+	# the order now reads Paid: its own button prints it again
+	answers["pos_order"] = paid
+	page.evaluate("RX.call('pos_order', {order: 'RO-1'})")
+	page.click(".rx-table")
+	page.wait_for_selector('[data-act="receipt"]')
+	page.click('[data-act="receipt"]')
+	page.wait_for_function("window.__printed.length === 2")
+	assert errors == [], errors

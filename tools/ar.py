@@ -73,7 +73,11 @@ AR = {
 	"Row {0}: an Add with an ingredient needs a quantity": "الصف {0}: الإضافة بمكوّن تحتاج كمية",
 	"The yield of the recipe of {0} must be more than zero": "كمية ناتج وصفة {0} يجب أن تكون أكبر من صفر",
 	"From Date cannot be after To Date": "تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية",
-	"No recipe": "بدون وصفة", "Invoice Total": "إجمالي الفاتورة", "Order": "الطلب", "Invalid data": "بيانات غير صالحة", "Only a delivery order that is not cancelled has a driver": "السائق يُعيَّن لطلب توصيل غير ملغي فقط",
+	"No recipe": "بدون وصفة",
+	"Restaurants": "المطاعم",
+	"Receipt Footer": "تذييل الإيصال",
+	"Printed at the bottom of every receipt (opening hours, a thank-you, a page). Empty = a thank-you line.": "يُطبع أسفل كل إيصال (مواعيد العمل أو عبارة شكر أو رقم صفحة). فارغ = عبارة شكر.",
+	"Only a paid order has a receipt": "الإيصال متاح للطلب المدفوع فقط", "Invoice Total": "إجمالي الفاتورة", "Order": "الطلب", "Invalid data": "بيانات غير صالحة", "Only a delivery order that is not cancelled has a driver": "السائق يُعيَّن لطلب توصيل غير ملغي فقط",
 	"Customer {0} does not exist or is disabled": "العميل {0} غير موجود أو معطّل", "A delivery fee cannot be negative": "رسوم التوصيل لا يمكن أن تكون سالبة",
 	"Only a cashier or a manager can set the delivery fee": "رسوم التوصيل يضبطها الكاشير أو المدير فقط", "This order is cancelled": "هذا الطلب ملغي",
 	# --- desk: module, roles, shortcuts, cards, charts

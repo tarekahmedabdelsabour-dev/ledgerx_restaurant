@@ -164,6 +164,14 @@ def close_order(order, payments, customer=None):
 	return service.close_order(order, _list(payments), customer)
 
 
+@frappe.whitelist()
+def receipt(order):
+	"""Everything the printed receipt shows, for a paid order of a branch the user may use."""
+	_need(CASHIER)
+	_need_branch(frappe.db.get_value("Restaurant Order", order, "branch"))
+	return service.receipt(order)
+
+
 @frappe.whitelist(methods=["POST"])
 def pay_quote(order):
 	"""The real invoice total (taxes and rounding) for the pay dialog; nothing is saved."""

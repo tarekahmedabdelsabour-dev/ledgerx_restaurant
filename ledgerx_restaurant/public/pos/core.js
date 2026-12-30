@@ -108,6 +108,54 @@
 		});
 	};
 
+	/* The guest's receipt: 80 mm paper, right to left, every value escaped. Printed through a hidden frame so the
+	   till screen stays as it is; RX.printHtml is its own step so a screen (or a test) can swap it. */
+	RX.receiptHtml = function (r) {
+		const h = RX.h, m = RX.money;
+		const row = function (a, b, cls) { return '<div class="r ' + (cls || "") + '"><span>' + h(a) + "</span><span>" + h(b) + "</span></div>"; };
+		let body = '<h1>' + h(r.title) + "</h1>";
+		if (r.company && r.company !== r.title) body += '<p class="c">' + h(r.company) + "</p>";
+		body += '<p class="c">' + h(r.when || "") + "</p><hr>";
+		body += row("الطلب", r.order) + row("الفاتورة", r.invoice);
+		if (r.table) body += row("الطاولة", r.table);
+		if (r.customer) body += row("العميل", r.customer);
+		if (r.phone) body += row("الهاتف", r.phone);
+		if (r.address) body += '<p class="s">' + h(r.address) + "</p>";
+		body += "<hr>";
+		(r.lines || []).forEach(function (l) {
+			body += row(l.name + " × " + m(l.qty), m(l.amount));
+			if (l.mods) body += '<p class="s">' + h(l.mods) + "</p>";
+		});
+		body += "<hr>" + row("المجموع", m(r.subtotal));
+		if (RX.num(r.discount)) body += row("الخصم", "-" + m(r.discount));
+		if (RX.num(r.delivery_fee)) body += row("رسوم التوصيل", m(r.delivery_fee));
+		(r.taxes || []).forEach(function (t) { body += row(t.label, m(t.amount)); });
+		if (RX.num(r.rounding)) body += row("التقريب", m(r.rounding));
+		body += row("الإجمالي", m(r.total), "t") + "<hr>";
+		(r.payments || []).forEach(function (p) { body += row(p.mode, m(p.amount)); });
+		if (RX.num(r.change)) body += row("المدفوع", m(r.tendered)) + row("الباقي", m(r.change));
+		body += '<hr><p class="c">' + h(r.footer) + "</p>";
+		return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + h(r.order) + "</title><style>" +
+			"@page{size:80mm auto;margin:3mm}body{width:74mm;margin:0;font:13px/1.45 Tahoma,Arial,sans-serif;color:#000}" +
+			"h1{font-size:17px;text-align:center;margin:0 0 2px}p{margin:2px 0}.c{text-align:center}.s{font-size:11px;padding-inline-start:8px}" +
+			".r{display:flex;justify-content:space-between;gap:8px}.t{font-weight:700;font-size:15px}hr{border:0;border-top:1px dashed #000;margin:5px 0}" +
+			"</style></head><body>" + body + "</body></html>";
+	};
+	RX.printHtml = function (html) {
+		const frame = document.createElement("iframe");
+		frame.setAttribute("aria-hidden", "true");
+		frame.style.cssText = "position:fixed;inset-inline-end:0;bottom:0;width:0;height:0;border:0";
+		document.body.appendChild(frame);
+		const doc = frame.contentWindow.document;
+		doc.open(); doc.write(html); doc.close();
+		frame.contentWindow.focus();
+		setTimeout(function () {
+			try { frame.contentWindow.print(); } catch (e) { /* the browser refused: the receipt stays reachable from the order */ }
+			setTimeout(function () { frame.remove(); }, 2000);
+		}, 150);
+	};
+	RX.printReceipt = function (r) { RX.printHtml(RX.receiptHtml(r)); };
+
 	RX.closeDialog = function () { const r = document.getElementById("dialog"); if (r) r.innerHTML = ""; };
 	RX.logout = async function () {
 		try {

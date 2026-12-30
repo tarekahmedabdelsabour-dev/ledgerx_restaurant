@@ -35,7 +35,7 @@ def test_every_python_json_and_js_file_parses():
 
 
 def test_version_and_modules():
-	assert 'version__ = "0.1.0"' in _src("__init__.py")
+	assert 'version__ = "0.1.1"' in _src("__init__.py")
 	assert _src("modules.txt").strip() == "Restaurant"
 
 
@@ -58,7 +58,7 @@ def test_whitelisted_calls_check_a_role_and_writes_are_post():
 			continue
 		seen += 1
 		assert "_need" in _calls(fn), f"{fn.name} does not check a role"
-		writes = not fn.name.startswith(("pos_profile", "pos_menu", "pos_tables", "pos_open_orders", "pos_order", "kitchen_board"))
+		writes = not fn.name.startswith(("pos_profile", "pos_menu", "pos_tables", "pos_open_orders", "pos_order", "kitchen_board", "receipt"))
 		if writes:
 			assert any("POST" in d for d in deco), f"{fn.name} writes but is not POST only"
 	assert seen >= 18
@@ -278,3 +278,32 @@ def test_scan_handler_is_registered_read_only_permission_checked_and_translated(
 	rows = {r[0] for r in csv.reader(open(os.path.join(PKG, "translations", "ar.csv"), encoding="utf-8")) if r}
 	for s in re.findall(r'_\("([^"]+)"\)', src):
 		assert s in rows, s
+
+
+# ---------------------------------------------------- the guest's receipt
+def test_receipt_endpoint_is_cashier_only_and_branch_scoped_and_read_only():
+	body = ast.unparse(_fn("api.py", "receipt"))
+	assert "_need(CASHIER)" in body and "_need_branch" in body
+	svc = ast.unparse(_fn("service.py", "receipt"))
+	assert 'doc.status != "Paid"' in svc or "doc.status != 'Paid'" in svc      # an unpaid order has no receipt
+	assert "receipt_rules.build" in svc and "set_value" not in svc and ".save(" not in svc
+
+
+def test_receipt_footer_is_an_owner_setting():
+	assert 'F("receipt_footer"' in open(os.path.join(PKG, "..", "tools", "spec.py"), encoding="utf-8").read()
+
+
+def test_every_app_screen_title_is_translated():
+	"""The tile on the home screen shows hooks.py's title through the translation file."""
+	hooks = _src("hooks.py")
+	titles = re.findall(r'"title":\s*"([^"]+)"', hooks)
+	assert titles
+	have = {r[0] for r in csv.reader(open(os.path.join(PKG, "translations", "ar.csv"), encoding="utf-8")) if r}
+	assert [t for t in titles if t not in have] == []
+
+
+def test_cashier_screen_prints_the_receipt_after_paying_and_can_reprint():
+	pos = _src("public/pos/pos.js")
+	assert 'RX.call("receipt"' in pos and "RX.printReceipt" in pos
+	core = _src("public/pos/core.js")
+	assert "RX.printReceipt" in core and "RX.h(" in core

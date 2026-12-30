@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, now_datetime
 
+from ledgerx_restaurant.engine import receipt as receipt_rules
 from ledgerx_restaurant.engine import delivery as delivery_rules
 from ledgerx_restaurant.engine import kitchen as kitchen_rules
 from ledgerx_restaurant.engine import pricing, recipes, split
@@ -341,6 +342,21 @@ def close_order(order, payments, customer=None):
 	doc.stock_entry, doc.stock_issued, doc.stock_note = se, 1 if se else 0, note
 	doc.save(ignore_permissions=True)
 	return dict({"invoice": si.name, "change": doc.change_amount, "total": total}, **_stock_report(doc))
+
+
+def receipt(order):
+	"""The guest's receipt of a paid order (read only): totals and taxes from its Sales Invoice, dishes from the order."""
+	doc = frappe.get_doc("Restaurant Order", order)
+	if not branch_ok(doc.branch):
+		frappe.throw(_("You do not have permission for this branch"), frappe.PermissionError)
+	if doc.status != "Paid" or not doc.sales_invoice:
+		_fail(_("Only a paid order has a receipt"))
+	si = frappe.get_doc("Sales Invoice", doc.sales_invoice)
+	branch = frappe.get_doc("Restaurant Branch", doc.branch)
+	settings = frappe.get_single("Restaurant Settings")
+	return receipt_rules.build(
+		doc.as_dict(), si.as_dict(), brand=branch.brand or settings.brand_name, branch_name=branch.branch_name,
+		company=branch.company, footer=settings.receipt_footer)
 
 
 def pay_quote(order):

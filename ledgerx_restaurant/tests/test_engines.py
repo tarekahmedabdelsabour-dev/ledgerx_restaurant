@@ -1,7 +1,7 @@
 """Pure rules: prices, change, recipes, kitchen steps, splitting, commission. No Frappe needed."""
 import pytest
 
-from ledgerx_restaurant.engine import delivery, kitchen, pricing, recipes, split
+from ledgerx_restaurant.engine import delivery, kitchen, pricing, receipt, recipes, split
 
 
 # --------------------------------------------------------------------------- pricing
@@ -170,3 +170,48 @@ def test_delivery_steps():
 	assert delivery.can_move("On The Way", "Failed")
 	assert not delivery.can_move("Delivered", "Pending")
 	assert not delivery.can_move("Pending", "Delivered")
+
+
+# --------------------------------------------------------------------------- receipt
+ORDER = {"name": "RO-1", "channel": "Dine-in", "dining_table": "T1", "customer": "Walk-in", "phone": "0100", "address": "Street 1",
+         "delivery_fee": 0, "discount": 5, "tendered": 100, "change_amount": 21.5,
+         "lines": [{"menu_item": "Burger", "qty": 2, "rate": 45, "amount": 90, "modifiers_text": "no onion", "kitchen_status": "Served"},
+                   {"menu_item": "Cola", "qty": 1, "rate": 10, "amount": 10, "modifiers_text": "", "kitchen_status": "Void"},
+                   {"menu_item": "Fries", "qty": 1, "rate": 15, "amount": 15, "modifiers_text": "", "kitchen_status": "Ready"}],
+         "payments": [{"mode_of_payment": "Cash", "amount": 78.5}]}
+INVOICE = {"name": "SI-1", "posting_date": "2026-12-30", "posting_time": "21:05:09", "owner": "cashier@x.com", "net_total": 100,
+           "taxes": [{"description": "VAT 14%", "tax_amount": 14}, {"description": "Service", "tax_amount": 0}],
+           "rounding_adjustment": -0.5, "grand_total": 78.99, "rounded_total": 78.5}
+
+
+def test_receipt_skips_void_dishes_and_totals_come_from_the_invoice():
+	r = receipt.build(ORDER, INVOICE, brand="Grill House", branch_name="Maadi", company="Co")
+	assert [l["name"] for l in r["lines"]] == ["Burger", "Fries"]
+	assert r["lines"][0] == {"name": "Burger", "qty": 2, "rate": 45, "amount": 90, "mods": "no onion"}
+	assert r["subtotal"] == 105 and r["discount"] == 5 and r["net"] == 100
+	assert r["taxes"] == [{"label": "VAT 14%", "amount": 14}]          # a zero tax row is noise on a till receipt
+	assert r["rounding"] == -0.5 and r["total"] == 78.5                # rounded total wins over grand total
+	assert r["payments"] == [{"mode": "Cash", "amount": 78.5}] and r["tendered"] == 100 and r["change"] == 21.5
+
+
+def test_receipt_heading_falls_back_from_brand_to_branch_to_company():
+	assert receipt.build(ORDER, INVOICE, brand="B", branch_name="M", company="C")["title"] == "B"
+	assert receipt.build(ORDER, INVOICE, brand="", branch_name="M", company="C")["title"] == "M"
+	assert receipt.build(ORDER, INVOICE, brand="", branch_name="", company="C")["title"] == "C"
+
+
+def test_receipt_has_a_footer_default_and_uses_the_owners_text_when_given():
+	assert receipt.build(ORDER, INVOICE)["footer"] == "شكراً لزيارتكم"
+	assert receipt.build(ORDER, INVOICE, footer="  See you soon  ")["footer"] == "See you soon"
+
+
+def test_receipt_shows_phone_and_address_only_for_delivery_and_fee_as_its_own_row():
+	assert "phone" not in receipt.build(ORDER, INVOICE) and "address" not in receipt.build(ORDER, INVOICE)
+	d = receipt.build(dict(ORDER, channel="Delivery", delivery_fee=15), INVOICE)
+	assert d["phone"] == "0100" and d["address"] == "Street 1" and d["delivery_fee"] == 15
+
+
+def test_receipt_without_rounding_and_with_empty_pieces_does_not_break():
+	inv = dict(INVOICE, rounding_adjustment=0, rounded_total=0, grand_total=114)
+	r = receipt.build(dict(ORDER, payments=[], lines=[], tendered=None, change_amount=None), inv)
+	assert r["rounding"] == 0 and r["total"] == 114 and r["lines"] == [] and r["payments"] == [] and r["change"] == 0
