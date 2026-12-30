@@ -26,3 +26,12 @@ app_include_icons = ["/assets/ledgerx_restaurant/icons/module-icons.svg"]
 
 permission_query_conditions = {"Restaurant Order": "ledgerx_restaurant.permissions.order_query"}
 has_permission = {"Restaurant Order": "ledgerx_restaurant.permissions.order_has_permission"}
+
+override_doctype_dashboards = {
+	"Customer": "ledgerx_restaurant.overrides.customer",
+	"Sales Invoice": "ledgerx_restaurant.overrides.sales_invoice",
+	"Stock Entry": "ledgerx_restaurant.overrides.stock_entry",
+	"Item": "ledgerx_restaurant.overrides.item",
+	"Warehouse": "ledgerx_restaurant.overrides.warehouse",
+}
+ledgerx_scan_handlers = ["ledgerx_restaurant.scan.handle"]

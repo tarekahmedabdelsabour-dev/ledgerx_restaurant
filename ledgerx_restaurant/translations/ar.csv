@@ -127,6 +127,7 @@ Opened By,فُتح بواسطة
 Optional. A dish found in this price list is sold at that price; otherwise its menu price.,اختياري. الطبق الموجود في قائمة الأسعار هذه يُباع بسعرها، وغير ذلك بسعر القائمة.
 "Optional. Taxes come from your own company set-up, nothing is assumed.",اختياري. الضرائب من إعدادات شركتك، ولا يُفترض شيء.
 Optional. Use it when one company runs several restaurant brands.,اختياري. استخدمه لما شركة واحدة تدير أكثر من علامة مطاعم.
+Order,الطلب
 Order {0} is cancelled,الطلب {0} ملغي
 Order {0} is {1},الطلب {0} حالته {1}
 Orders,الطلبات

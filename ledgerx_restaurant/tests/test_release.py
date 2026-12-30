@@ -267,3 +267,14 @@ def test_no_link_field_is_named_like_a_tab_prefixed_table():
 		for fld in d.get("fields", []):
 			if fld["fieldtype"] in ("Link", "Dynamic Link", "Table", "Table MultiSelect"):
 				assert not fld["fieldname"].lower().startswith("tab"), f"{d['name']}.{fld['fieldname']}"
+
+
+def test_scan_handler_is_registered_read_only_permission_checked_and_translated():
+	assert 'ledgerx_scan_handlers = ["ledgerx_restaurant.scan.handle"]' in _src("hooks.py")
+	src = _src("scan.py")
+	for bad in ("insert(", "save(", "set_value", "db.sql", "ignore_permissions", "submit("):
+		assert bad not in src, bad
+	assert "has_permission" in src                                  # the scanner never shows an order the user may not read
+	rows = {r[0] for r in csv.reader(open(os.path.join(PKG, "translations", "ar.csv"), encoding="utf-8")) if r}
+	for s in re.findall(r'_\("([^"]+)"\)', src):
+		assert s in rows, s
