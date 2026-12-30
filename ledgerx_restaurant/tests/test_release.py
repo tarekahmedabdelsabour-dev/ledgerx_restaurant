@@ -244,3 +244,16 @@ def test_cashier_screen_ignores_a_stale_poll_and_kitchen_clicks_are_not_dropped(
 	assert "S.seq" in pos and "pay_quote" in pos
 	k = _src("public/pos/kitchen.js")
 	assert "S.again" in k and "t.age" in k
+
+
+def test_every_module_folder_is_a_python_package():
+	"""frappe.get_module() needs <app>.<module> to be a real package: without its __init__.py the install fails with
+	'expected str, bytes or os.PathLike object, not NoneType'."""
+	mods = [m.strip() for m in open(os.path.join(PKG, "modules.txt"), encoding="utf-8").read().splitlines() if m.strip()]
+	assert mods
+	for m in mods:
+		folder = os.path.join(PKG, m.lower().replace(" ", "_"))
+		assert os.path.isfile(os.path.join(folder, "__init__.py")), f"{folder} has no __init__.py"
+	for d in glob.glob(os.path.join(PKG, "*", "doctype", "*")):
+		if os.path.isdir(d) and not d.endswith("__pycache__"):
+			assert os.path.isfile(os.path.join(d, "__init__.py")), f"{d} has no __init__.py"

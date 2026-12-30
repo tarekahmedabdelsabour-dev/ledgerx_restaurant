@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-30 06:29:52.147539",
+ "creation": "2026-12-30 06:48:00.727849",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -35,7 +35,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 06:29:52.147539",
+ "modified": "2026-12-30 06:48:00.727849",
  "modified_by": "Administrator",
  "module": "Restaurant",
  "name": "Recipe Line",

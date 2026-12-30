@@ -175,6 +175,8 @@ def strings_of(doc):
 def main():
 	all_strings = set()
 	names = []
+	os.makedirs(MODULE_DIR, exist_ok=True)
+	write_stub(os.path.join(MODULE_DIR, "__init__.py"), "")      # the module folder must be a package, or install-app fails
 	for d in spec.DOCTYPES:
 		doc = build_doctype(d)
 		names.append(d["name"])
